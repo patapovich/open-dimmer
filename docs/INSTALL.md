@@ -1,5 +1,9 @@
 # Installing Open Dimmer on an AVATTO ZDMS16-2
 
+> [!NOTE]
+> A **ZDMS16-1** (1 channel) or a ZDMS16-2 that pairs as `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`
+> is untested: read [other-boards.md](other-boards.md) before step 1.
+
 1. [Zigbee firmware over the air](#1-zigbee-firmware-over-the-air), from Zigbee2MQTT.
 2. [Two wires](#2-solder-two-wires) soldered inside the module.
 3. [Close and power on](#3-close-and-power-on): Open Dimmer installs itself.
@@ -33,9 +37,13 @@ The module stays closed and keeps working with its stock dimmer firmware.
    https://raw.githubusercontent.com/patapovich/tuya-zigbee-switch/home-dimmer_build/zigbee2mqtt/ota/index_router.json
    ```
 
-   It lists only the ZDMS16-2. Other tuya-zigbee-switch devices in the same network:
+   It lists only the AVATTO ZDMS16 dimmers: the ZDMS16-2 and the untested names of
+   [other-boards.md](other-boards.md) (a ZDMS16-1 or a `fjms2pi9` name: read that page first).
+   Other tuya-zigbee-switch devices in the same network:
    [merge the indexes](#other-tuya-zigbee-switch-devices).
-2. **Converter.** Download `switch_custom.js` from
+2. **Converter.** With it, Zigbee2MQTT also offers the conversion to any **ZDMS16-1** or
+   `fjms2pi9` module in the network: untested and one-way, do not install it there before
+   [other-boards.md](other-boards.md). Download `switch_custom.js` from
    [zigbee2mqtt/converters](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zigbee2mqtt/converters)
    into the `external_converters/` folder of the Zigbee2MQTT data directory (next to
    `configuration.yaml`; create the folder if needed).
@@ -147,7 +155,7 @@ starts after ~30 s.
 
 ## Other tuya-zigbee-switch devices
 
-Zigbee2MQTT takes only one override index, and the fork's lists only the ZDMS16-2. If other
+Zigbee2MQTT takes only one override index, and the fork's lists only the AVATTO ZDMS16 dimmers. If other
 devices run tuya-zigbee-switch firmware, merge both indexes into a local file: run this in the
 Zigbee2MQTT data directory, set the OTA index option to `ota_index.json`, and run it again for
 new releases (needs `curl` and `jq` 1.6+). The file is replaced only when both downloads

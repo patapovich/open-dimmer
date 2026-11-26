@@ -70,12 +70,16 @@ The stock firmware is quirky in use: it reads the wall switch inconsistently and
   [reports welcome](#support). A third variant, `_TZE204_o9gyszw2`, has the same board and was
   converted and installed on one unit; photos, pinout and its factory firmware versions:
   [docs/variant-tze204-o9gyszw2.md](docs/variant-tze204-o9gyszw2.md).
-- **Other modules (not tested):**
-  - The 1-channel **AVATTO ZDMS16-1** (for example `_TZE204_nqqylykc`, `_TZE284_nqqylykc`,
-    `_TZE204_5cuocqty`) looks like the same board with one channel. **Testers wanted:**
+- **Other modules (not tested):** what is known and what to check first:
+  [docs/other-boards.md](docs/other-boards.md).
+  - The 1-channel **AVATTO ZDMS16-1** (`_TZE204_nqqylykc`, `_TZE284_nqqylykc`, `_TZE204_5cuocqty`
+    and three more names) looks like the same board with one channel. It has an image of its own,
+    and the OTA index offers it the conversion, as it does to the ZDMS16-2 names
+    `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`. No unit of these names has been converted yet: at
+    your own risk, and a conversion cannot be undone. **Testers wanted:**
     [open an issue](https://github.com/patapovich/open-dimmer/issues) with what Zigbee2MQTT shows
     for the device (manufacturer name, app version, firmware build) and photos of both sides of
-    the board, and a test build follows. A conversion cannot be undone.
+    the board.
   - A module that pairs as **`_TZE28C1000000_…`** runs a newer Tuya firmware. **Do not convert it
     yet:** nobody knows whether that conversion works or whether it can leave the module dead.
     The same details in an issue help to find out.

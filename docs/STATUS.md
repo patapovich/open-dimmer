@@ -5,7 +5,7 @@ behaviour, how to build and release, and what is open. Users start from the
 [README](../README.md), the [install guide](INSTALL.md) and the [features and
 settings](FEATURES.md).
 
-Last updated: 2026-11-24.
+Last updated: 2026-11-26.
 
 > [!CAUTION]
 > **The board is not isolated from the mains.** Never connect a programmer, a computer or an earthed
@@ -247,3 +247,4 @@ Before deploying a changed Zigbee2MQTT converter:
 | 16 | Zigbee firmware: a level command during a wall switch hold held the hold's level back for 3 s; Stop did not stop a transition and Move / Step started from its end; an auto-off countdown was lost when the dimmer chip restarted | fixed in the Zigbee firmware; the hold and Stop / Move / Step tested on hardware, the countdown in the simulator only |
 | 17 | Zigbee firmware, two-wire install: `abort` or a second `install` after the read protection was removed dropped the install; a second power cut after one during the option bytes could end it; a taken-up install wrote the bootloader without identifying the chip | fixed in the Zigbee firmware (simulator tests: the usual install paths send the same SWD traffic as before); bench tests of the changed paths on a spare module open |
 | 18 | SWD programmer script: cannot write a release that uses the hidden flash (2.2.8 on); installs 2.2.6, whose bootloader v2 keeps the module there | open |
+| 19 | Untested boards ([other-boards.md](other-boards.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no unit converted; first: photos of a ZDMS16-1 (MCU marking, CN2, Q2), then the conversion with the factory dimming firmware, then Open Dimmer |
