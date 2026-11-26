@@ -12,8 +12,9 @@ what is not, and what to check before you try.
 > [!IMPORTANT]
 > **The offer comes by itself.** With the fork's converter, Zigbee2MQTT and Home Assistant show
 > the conversion as an ordinary firmware update for every module of these names in your network,
-> also when you installed the converter for a ZDMS16-2. Zigbee2MQTT shows the warning text of the
-> update (release notes); Home Assistant does not. Do the [checks](#before-you-try) first.
+> also when you installed the converter for a ZDMS16-2. Zigbee2MQTT 2.8 or newer shows the
+> update's warning text (release notes) in its update dialog; older versions only log it, and
+> Home Assistant never shows it. Do the [checks](#before-you-try) first.
 
 > [!WARNING]
 > **Mains voltage.** The low-voltage side is not isolated from the mains. Disconnect all mains
@@ -44,8 +45,9 @@ what is not, and what to check before you try.
 - Zigbee2MQTT offers each image only to its own names. A 1-channel name never gets the 2-channel
   image, nor the other way round.
 - For these untested names the conversion has an entry of its own in the OTA index: with a
-  warning as its release notes, and only for a stock Zigbee firmware up to 1.0.14 (file version
-  78). A module on a newer or unknown stock firmware gets no offer.
+  warning as its release notes, and only for a stock Zigbee firmware version 74..78 (1.0.10 to
+  1.0.14, the versions converted on ZDMS16-2 modules). A module on an older or newer stock
+  firmware gets no offer. The version alone does not prove the firmware: do the checks.
 - The Tuya name shows only after pairing. One box label can come with several names, so the
   name cannot be chosen when buying.
 
@@ -112,8 +114,8 @@ OTA index and converter, restart, update, wait. Then:
   switch, with the factory dimming firmware.
 - **ZDMS16-1 and Home Assistant:** the stock definition names no endpoint, the converted one
   names the light `dimmer`. Expect new entity ids (with `_dimmer`, e.g. `light.hall_dimmer`)
-  and update automations and dashboards. The second endpoint is the wall switch, for
-  [bindings](FEATURES.md).
+  and update automations and dashboards. Endpoint 2 is the wall switch, for bindings
+  ([FEATURES.md](FEATURES.md) gives 3 and 4: those are the ZDMS16-2's).
 - If the light does not answer after the conversion: [report it](#reports) with the
   Zigbee2MQTT log.
 
