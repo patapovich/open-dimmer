@@ -19,6 +19,10 @@
 #               offered with modelId TS0601 and the modules' stock manufacturer names (read from the
 #               Z2M database), no force. Zigbee2MQTT must give the stock model OTA (the converter's
 #               stock definition lists the names). Afterwards: Interview, then Reconfigure.
+#               Only the stock names of the ZDMS16-2 boards of the fork's device_db (config
+#               jtbgusdc;TS0601-ZDMS16-2;...) are taken: a ZDMS16-1 needs its own 1-channel image.
+#   ALLOW_UNTESTED=1  with STOCK=1: also a ZDMS16-2 name that device_db marks untested
+#               (no unit converted yet, e.g. _TZE204_fjms2pi9); one-way, at your own risk
 #   OTA_DELAY_MS Z2M's block response delay while the series runs (default 50 = Z2M's minimum,
 #               50..250; the guard puts 250 back at the first BUFFER_FULL)
 #   ZTU_DIR     checkout of the ZTU fork (default ~/projects/tzs-diag)
@@ -196,8 +200,20 @@ INDEX_ENV=()
 if [ "$STOCK" = 1 ]; then
     ssh -n "${SSH_OPTS[@]}" "$HA_SSH" "grep -i -E '$(IFS='|'; echo "${ieees[*]}")' /config/zigbee2mqtt/database.db" > "$TMP/db.txt" ||
         die "reading the Z2M database failed (or the modules are not in it)"
-    MANUF=$(python3 - "$TMP/db.txt" "${ieees[@]}" <<'PY'
-import json, sys
+    # the fork's device_db of the image's build (or of ZTU_DIR for a local IMAGE): which stock
+    # names the ZDMS16-2 image is for
+    if [ -n "${IMAGE:-}" ]; then
+        cp "$ZTU_DIR/device_db.yaml" "$TMP/device_db.yaml" || die "no $ZTU_DIR/device_db.yaml"
+    else
+        git -C "$ZTU_DIR" show "$C:device_db.yaml" > "$TMP/device_db.yaml" || die "no device_db.yaml in $C"
+    fi
+    MANUF=$(ALLOW_UNTESTED=${ALLOW_UNTESTED:-0} python3 - "$TMP/db.txt" "$TMP/device_db.yaml" "${ieees[@]}" <<'PY'
+import json, os, sys
+import yaml
+boards = yaml.safe_load(open(sys.argv[2]))
+zdms16_2 = {b["stock_manufacturer_name"]: bool(b.get("untested")) for b in boards.values()
+            if isinstance(b, dict) and str(b.get("config_str", "")).startswith("jtbgusdc;TS0601-ZDMS16-2;")
+            and b.get("stock_manufacturer_name")}
 recs = {}
 for line in open(sys.argv[1]):
     try:
@@ -206,13 +222,18 @@ for line in open(sys.argv[1]):
         continue
     recs[str(d.get("ieeeAddr", "")).lower()] = d
 names = []
-for ieee in sys.argv[2:]:
+for ieee in sys.argv[3:]:
     d = recs.get(ieee)
     if d is None:
         sys.exit(f"{ieee}: not in the Z2M database")
     model, manuf = d.get("modelId"), str(d.get("manufName") or "")
     if model != "TS0601" or not manuf.startswith("_TZE"):
         sys.exit(f"{ieee}: modelId {model!r}, manufacturer {manuf!r}: not a stock Tuya module (converted already?)")
+    if manuf not in zdms16_2:
+        sys.exit(f"{ieee}: {manuf} is not a ZDMS16-2 stock name of device_db (a ZDMS16-1 or another board): "
+                 "this script deploys the 2-channel image only")
+    if zdms16_2[manuf] and os.environ.get("ALLOW_UNTESTED") != "1":
+        sys.exit(f"{ieee}: {manuf} is untested in device_db (no unit converted yet, one-way): ALLOW_UNTESTED=1 to go on")
     print(f"  {ieee}: stock {manuf}, {d.get('swBuildId')!r}", file=sys.stderr)
     if manuf not in names:
         names.append(manuf)
