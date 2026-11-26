@@ -105,6 +105,10 @@ if stock and (itype != stock_type or fver != 0xFFFFFFFF):
              f"(STOCK=1 wants the -from_tuya image: type {stock_type}, version 0xffffffff)")
 if not stock and itype == stock_type:
     sys.exit(f"{name}: image type {itype} is the stock one (a -from_tuya conversion image): use STOCK=1")
+# the board: the 2-channel ZDMS16-2 image carries its default config string (a ZDMS16-1 image has
+# the same OTA header and file name, and would make a 2-channel module a 1-channel one)
+if b"TS0601-ZDMS16-2;" not in d or b"TS0601-ZDMS16-1;" in d:
+    sys.exit(f"{name}: not the ZDMS16-2 image (no TS0601-ZDMS16-2 config string in it)")
 found = None
 pos = d.find(b"APDZ")
 while pos >= 0:                       # the header whose size and CRC check out (the ZTU code
