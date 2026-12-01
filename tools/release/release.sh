@@ -33,7 +33,7 @@ PY32=patapovich/open-dimmer
 ZTU=patapovich/tuya-zigbee-switch
 ZTU_DIR=~/projects/tzs-diag
 # Everything that ends up in the released files: a change here needs a new version.
-FW_PATHS=(src boot Makefile py32f002a_app.ld tools/mkimage.py tools/embed_ztu.py tools/fwimage.py)
+FW_PATHS=(src boot Makefile tools/mkimage.py tools/embed_ztu.py tools/fwimage.py)
 
 die() { echo "$*" >&2; exit 1; }
 

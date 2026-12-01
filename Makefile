@@ -153,7 +153,7 @@ endif
 ifeq ($(HIDDEN)$(RING_HIGH),10)
   $(error HIDDEN=1 needs RING_HIGH=1 (the settings ring at 0x08004800))
 endif
-LDSCRIPT := $(if $(filter 1,$(HIDDEN)),$(BUILD)/app_hidden.ld,$(if $(filter 1,$(RING_HIGH)),$(BUILD)/app_ring_high.ld,py32f002a_app.ld))
+LDSCRIPT := $(if $(filter 1,$(HIDDEN)),$(BUILD)/app_hidden.ld,$(if $(filter 1,$(RING_HIGH)),$(BUILD)/app_ring_high.ld,src/app.ld))
 
 INCLUDES := -Isrc -I$(SDK)/CMSIS/Core/Include -I$(SDK)/CMSIS/Device/PY32F0xx/Include \
             -I$(SDK)/PY32F0xx_LL_Driver/Inc
@@ -216,7 +216,7 @@ $(BOOT_BUILD)/%.o: %.c | $(BOOT_BUILD)
 $(BOOT_BUILD)/%.o: %.s | $(BOOT_BUILD)
 	$(CC) $(ARCH) -c $< -o $@
 
-$(BUILD)/app_ring_high.ld: py32f002a_app.ld | $(BUILD)
+$(BUILD)/app_ring_high.ld: src/app.ld | $(BUILD)
 	sed -e 's/^\(  FLASH (rx)     : ORIGIN = 0x08001000, LENGTH = \)12K/\114K/' \
 	    -e 's/^\(  SETTINGS (r)   : ORIGIN = \)0x08004000, LENGTH = 4K/\10x08004800, LENGTH = 2K/' $< > $@
 	grep -q 'LENGTH = 14K' $@ && grep -q 'ORIGIN = 0x08004800, LENGTH = 2K' $@

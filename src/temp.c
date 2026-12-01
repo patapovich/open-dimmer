@@ -26,7 +26,7 @@ void temp_init(void) {
     ADC1->CR     = ADC_CR_ADEN;
 }
 
-/* In the hidden flash with HIDDEN=1 (py32f002a_app.ld .text_hidden): run every 2 min (health). */
+/* In the hidden flash with HIDDEN=1 (app.ld .text_hidden): run every 2 min (health). */
 __attribute__((section(".text.hidden.temp_take"), noinline)) int16_t temp_take(void) {
     int16_t t = TEMP_NONE;
     if (g_started && (ADC1->ISR & ADC_ISR_EOC)) {

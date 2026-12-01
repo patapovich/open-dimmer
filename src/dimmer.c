@@ -140,7 +140,7 @@ static uint16_t in_range(const dimmer_channel_t *c, uint32_t v) {
     return l;
 }
 
-/* In the hidden flash with HIDDEN=1 (py32f002a_app.ld .text_hidden): run at a start, a save and a
+/* In the hidden flash with HIDDEN=1 (app.ld .text_hidden): run at a start, a save and a
  * planned restart only. */
 __attribute__((section(".text.hidden.snapshot"), noinline)) static void snapshot(saved_t *s) {
     memset(s, 0, sizeof(*s));
@@ -964,7 +964,7 @@ void dimmer_hold_cancel(uint8_t ch) {
     apply_local(ch);                /* target: the level it has, or dark if switched off meanwhile */
 }
 
-/* In the hidden flash with HIDDEN=1 (py32f002a_app.ld .text_hidden): a dump is rare. */
+/* In the hidden flash with HIDDEN=1 (app.ld .text_hidden): a dump is rare. */
 __attribute__((section(".text.hidden.dimmer_report_all"), noinline)) void dimmer_report_all(void) {
     /* DP 14 first, each channel's power-on (103 / 104) after it, so a module
      * that sets both channels from DP 14 ends with each channel's own value.

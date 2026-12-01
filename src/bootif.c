@@ -11,7 +11,7 @@
 #define BOOT_SECTOR       ((const uint8_t *)g_host_boot_sector)
 #define SETTINGS_START    g_host_settings_start
 #else
-extern const uint8_t _settings_start[];   /* py32f002a_app.ld: the settings ring */
+extern const uint8_t _settings_start[];   /* app.ld: the settings ring */
 #define BOOT_SECTOR       ((const uint8_t *)BOOT_BASE)
 #define SETTINGS_START    ((uint32_t)(uintptr_t)_settings_start)
 #endif
