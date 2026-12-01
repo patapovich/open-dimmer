@@ -1,7 +1,38 @@
 # Changelog
 
 Short, user-facing summary per release. The release notes on GitHub are taken from here
-(`tools/changelog.py`); a release without a section for its version is refused.
+(`tools/changelog.py`); a release without a section for its version is refused. A new version
+of the Zigbee firmware that carries Open Dimmer gets a short section too.
+
+## Zigbee firmware 1.2.0 (2026-12-01)
+
+Not an Open Dimmer release: the Zigbee firmware got a new version (build `1.2.0-03256f29`, it
+carries Open Dimmer 2.2.8). The full list: the fork's
+[changelog](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/changelog_home_dimmer.md).
+
+- **Tuya TS110E 2-gang** (`_TZ3210_3mpwqzuu`, ZH-Z06) is supported: one update over the air, no
+  soldering. Its factory dimmer chip stays, and the Zigbee module does the fades, holds, curves,
+  wall switches and gestures itself, with the settings of a ZDMS16-2 with Open Dimmer as far as
+  that hardware allows ([docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)).
+- **ZDMS16-2: the 1 MB flash layout**, which leaves room for later fixes. From an earlier build
+  it takes two updates in a row and there is no way back over the air; the module stays paired
+  and keeps its settings ([docs/UPDATING.md](docs/UPDATING.md#two-updates-to-120)).
+- **Remotes bound to the light:** a hold can dim like the wall switch does
+  (`remote_hold_like_wall_switch`) and a double tap can go to full (`remote_double_tap`), both
+  off by default; one channel can follow the other channel's wall switch (`follow`).
+- **Battery devices behind the module** keep working: a dead route to a sleeping child is
+  reported to the coordinator, which looks for a new one.
+- **Reports are acknowledged** and sent again when lost; the module's routes show in
+  Zigbee2MQTT's network map.
+- Fixes from field reports (the network frame counter is never lowered at start-up, unsecured
+  network commands are repaired, the module restarts after it has left a network) and fixes
+  from the newer Telink Zigbee SDK.
+- Built but untested, for owners who want to try: the 1-channel ZDMS16-1 and the `fjms2pi9`
+  names ([docs/other-boards.md](docs/other-boards.md)), and more TS110E names through an opt-in
+  index ([docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)). Reports:
+  [issue #2](https://github.com/patapovich/open-dimmer/issues/2).
+- Docs: an install guide per dimmer, [docs/UPDATING.md](docs/UPDATING.md) for updates, and
+  report forms for bugs and boards.
 
 ## 2.2.8 (2026-11-24)
 
@@ -15,8 +46,8 @@ Short, user-facing summary per release. The release notes on GitHub are taken fr
   whose hidden flash fails keeps its app. The app's constants now live there. A module needs v3
   (written over SWD: the module's own SWD job where its Zigbee chip is wired to the MCU, a
   programmer otherwise) for this and later releases; with v2 it keeps the version it has. A
-  module with the two wires gets v3 from Zigbee2MQTT (the install guide's
-  [Updates](docs/INSTALL.md#updates)). The SWD programmer script cannot write v3 yet: it
+  module with the two wires gets v3 from Zigbee2MQTT
+  ([docs/UPDATING.md](docs/UPDATING.md#bootloader-v3-for-228)). The SWD programmer script cannot write v3 yet: it
   installs 2.2.6 until it can.
 - Lamp compensation (a setting per channel, off by default). Some LED lamps give more light
   at the same output after they have been brighter: dimmed down to a level they are brighter

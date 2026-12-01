@@ -121,7 +121,7 @@ Project state: [docs/STATUS.md](docs/STATUS.md).
 - **Bugs:** the [bug report form](https://github.com/patapovich/open-dimmer/issues/new?template=bug_report.yml) asks for what is needed (the dimmer,
   the Zigbee firmware build `1.2.0-…` and, on a ZDMS16, `mcu_version` and `mcu_build`).
 - **An untested or experimental board:** the [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml). Worked
-  or not, both help.
+  or not, both help. What is wanted most: [issue #2](https://github.com/patapovich/open-dimmer/issues/2).
 - **Chat:** the [tuya-zigbee-switch Discord](https://discord.gg/4HAg2Fr565).
 
 ## Development
