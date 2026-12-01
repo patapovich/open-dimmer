@@ -47,8 +47,10 @@ carries Open Dimmer 2.2.8). The full list: the fork's
   (written over SWD: the module's own SWD job where its Zigbee chip is wired to the MCU, a
   programmer otherwise) for this and later releases; with v2 it keeps the version it has. A
   module with the two wires gets v3 from Zigbee2MQTT
-  ([docs/UPDATING.md](docs/UPDATING.md#bootloader-v3-for-228)). The SWD programmer script cannot write v3 yet: it
-  installs 2.2.6 until it can.
+  ([docs/UPDATING.md](docs/UPDATING.md#bootloader-v3-for-228)). The SWD programmer script
+  (`tools/swd/install.sh`) could not write v3 when 2.2.8 came out and installed 2.2.6; since
+  December 2026 it writes v3 and this release, after a new run of `tools/swd/make_opt_pack.sh`
+  ([docs/INSTALL-PROGRAMMER.md](docs/INSTALL-PROGRAMMER.md)).
 - Lamp compensation (a setting per channel, off by default). Some LED lamps give more light
   at the same output after they have been brighter: dimmed down to a level they are brighter
   than when switched on at it, so the bottom of a dim-down never gets as dim as a start from

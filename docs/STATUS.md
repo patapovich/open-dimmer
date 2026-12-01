@@ -42,6 +42,8 @@ dimmer chip without the wires.
 - Zigbee Scenes and wall switch bindings;
 - bootloader v3 and the hidden flash, also written over the two wires to a module on v2, which
   then fetched the app at once;
+- the SWD programmer script's install of 2.2.8 (bootloader v3, the image's end in the hidden
+  flash) over a module that ran Open Dimmer, with the settings sector kept;
 - two-wire install on a factory MCU without read protection (a `_TZE204_o9gyszw2`);
 - conversion from the stock Zigbee firmware that keeps the network (no Permit join);
 - lamp compensation and a custom curve on a measured LED lamp;
@@ -173,6 +175,5 @@ What is still open. What was fixed is in the [changelog](../CHANGELOG.md) and th
 | 4 | Long trial: read the health DPs 131, 132, 133 and 135 now and then | ongoing |
 | 5 | Fade and hold defaults | settle after more use |
 | 6 | Zigbee firmware, two-wire install: the fixed paths of `abort`, a second `install` after the read protection was removed, and a second power cut during the option bytes | simulator tests only; bench tests on a spare module open |
-| 7 | SWD programmer script: cannot write a release that uses the hidden flash (2.2.8 on); installs 2.2.6, whose bootloader v2 keeps the module there | open |
-| 8 | Untested boards ([other-boards.md](other-boards.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no unit converted; first: photos of a ZDMS16-1 (MCU marking, CN2, Q2), then the conversion with the factory dimming firmware, then Open Dimmer |
-| 9 | Experimental TS110E names ([INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md)): three two-channel look-alikes, three one-channel names and the two klt names, offered by the opt-in index only | open: no unit converted or opened |
+| 7 | Untested boards ([other-boards.md](other-boards.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no unit converted; first: photos of a ZDMS16-1 (MCU marking, CN2, Q2), then the conversion with the factory dimming firmware, then Open Dimmer |
+| 8 | Experimental TS110E names ([INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md)): three two-channel look-alikes, three one-channel names and the two klt names, offered by the opt-in index only | open: no unit converted or opened |

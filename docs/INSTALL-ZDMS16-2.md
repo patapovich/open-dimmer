@@ -13,8 +13,7 @@ the **dimmer chip** (PY32) on the main board. The two wires let the Zigbee modul
 Dimmer on the dimmer chip.
 
 With an SWD programmer (e.g. ST-Link or a Raspberry Pi Pico) instead of the wires:
-[INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md). For now that way installs Open Dimmer 2.2.6 and
-the module stays on it: the 2.2.8 features need the wires.
+[INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md).
 
 Already installed? [UPDATING.md](UPDATING.md).
 

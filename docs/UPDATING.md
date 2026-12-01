@@ -83,5 +83,7 @@ Until then the module works as before on its version. One limit: the repair afte
 and the [button rescue](INSTALL-ZDMS16-2.md#button-rescue) cannot install the 2.2.8 the Zigbee firmware
 carries (it is too large for v2).
 
-A module installed with an SWD programmer and no wires stays on its version for now: the
-programmer script cannot write v3 yet ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)).
+A module installed with an SWD programmer and no wires gets v3 from the programmer: run the
+install script again with `IMAGE=release`
+([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md#3-install)). It writes bootloader v3 and the
+newest Open Dimmer and keeps the settings.

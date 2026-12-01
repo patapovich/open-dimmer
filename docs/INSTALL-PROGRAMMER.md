@@ -56,6 +56,10 @@ fw/tools/swd/make_opt_pack.sh "$PWD/py32f0-template" "$PWD/pack"
 ✅ `pyocd list` shows the programmer. If not, add its udev rule. `openocd --version` prints a
 version: the script attaches with OpenOCD and writes with pyOCD.
 
+Set up earlier, when the script installed 2.2.6 only? Update the clone (`git -C fw pull`) and
+run the `make_opt_pack.sh` line again: the pack now also covers the dimmer chip's hidden flash,
+and the script asks for that.
+
 ## 3. Install
 
 1. **Mains off:** disconnect all mains wires, then open the module.
@@ -78,24 +82,26 @@ version: the script attaches with OpenOCD and writes with pyOCD.
 
    ```
    cd ~/open-dimmer/fw
-   IMAGE=release:v2.2.6 FREQ=400000 tools/swd/install.sh
+   IMAGE=release FREQ=400000 tools/swd/install.sh
    ```
 
 5. **When it beeps,** press the clip onto CN2 and hold it there until it says **DONE**
-   (10–20 s).
+   (about half a minute).
 
-The script downloads release 2.2.6 and checks it against the release's `SHA256SUMS`, then
+The script downloads the newest release and checks it against the release's `SHA256SUMS`, then
 removes the read protection (which erases the stock firmware), writes the bootloader and Open
 Dimmer, reads them back and starts the firmware. On a module that already runs Open Dimmer it
-only re-flashes and keeps the settings. `IMAGE=release:vX.Y.Z` picks a release; `IMAGE=release`
-(the newest) stops from 2.2.8 on, see the note.
+only re-flashes and keeps the settings; that is also how a module installed with an earlier
+version of this script (bootloader v2, Open Dimmer 2.2.6) gets bootloader v3 and the newest
+release. `IMAGE=release:vX.Y.Z` picks a release.
 
 > [!NOTE]
-> From 2.2.8 the app uses the dimmer chip's hidden flash (bootloader v3), and this script
-> cannot write such a release yet: it stops with "has no full image". Install 2.2.6 as above.
-> The module then keeps bootloader v2 and stays on 2.2.6, also when the Zigbee firmware carries
-> a newer version; run the script again once it writes v3 (the settings stay). With the
-> [two wires](INSTALL-ZDMS16-2.md) instead, the Zigbee firmware writes v3 itself.
+> From 2.2.8 the end of Open Dimmer lies in the dimmer chip's hidden flash: 12 KB above the
+> 20 KB its maker guarantees ([BOOTLOADER.md](BOOTLOADER.md#18-the-hidden-flash-bootloader-v3)).
+> The script writes that part first and reads it back. If a chip does not hold it, the script
+> stops with the bootloader and the firmware on the chip untouched and names the way on:
+> `IMAGE=release:v2.2.6`, the last release that needs no hidden flash. Such a module stays on
+> 2.2.6.
 
 > [!IMPORTANT]
 > The step after `option bytes: protection off ...` has not run on a stock module yet. If no
@@ -128,10 +134,11 @@ Reconfigure again.
      -O connect_mode=attach --base-address 0x1FFF0E80 fw/tools/swd/ob_bor25.bin
    ```
 
-3. **Firmware:** `FREQ=400000 IMAGE=release:v2.2.6 fw/tools/swd/install.sh` (the note in
-   section 3), or `IMAGE=<file>` for a `zdms16_py32_full.bin` of your own build of 2.2.6 or older
-   (from 2.2.8 a build makes no full image). It reads back
-   and compares (`make flash-all` refuses an image this size).
+3. **Firmware:** `FREQ=400000 IMAGE=release fw/tools/swd/install.sh`. Your own build: without
+   `IMAGE` the script takes `build/zdms16_py32.img` and `build-boot/boot.bin` of the clone
+   (`make`); `IMAGE=<zdms16_py32.img> BOOT=<boot.bin>` names them, and `IMAGE=<file>` alone
+   takes a full image (`zdms16_py32_full.bin`, which only an app of at most 14 KB has). It
+   reads back and compares.
 
 Never flash a `SIM=1` build to a module that goes back on the mains.
 
@@ -143,8 +150,9 @@ Never flash a `SIM=1` build to a module that goes back on the mains.
   written only over SWD. Health DP 136 reports its checksum; the release notes give the
   expected value.
 - After three starts in a row that failed, the bootloader waits 30 s before each start and
-  reinstalls the version the Zigbee firmware carries, if it fits: the bootloader v2 written here
-  cannot take 2.2.8 or later (too large for v2), so such a module is repaired with this script.
+  reinstalls the version the Zigbee firmware carries, if it fits: a bootloader v2 (written by
+  this script when it installed 2.2.6) cannot take 2.2.8 or later, so such a module is repaired
+  with this script, which gives it v3.
 - Photos of the board and its pins: [HARDWARE.md](HARDWARE.md).
 - Picture credits: the board picture is by divadiow
   ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html)), not

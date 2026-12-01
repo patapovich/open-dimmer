@@ -12,6 +12,11 @@ against src/ota_proto.h.
         without boot_id (v1), an app over 12 KB unless --erase-settings (the plain
         write erases sector 4) or --keep-settings (install.sh reads sector 4 first and writes it
         back with the image's start merged in)
+    fwimage.py parts <boot.bin> <app.img> <low.bin> <hidden.bin> [--erase-settings | --keep-settings]
+        the same check for a bootloader and an app image apart (a build, or a release without a
+        full image: an app over 14 KB, whose end goes into the hidden flash); writes what
+        install.sh loads: low.bin for 0x08000000 (the boot sector, then the image's bytes in the
+        app area) and hidden.bin for 0x08005000 (empty for an app of at most 14 KB)
     fwimage.py notes <boot.bin> [<full.bin>]
         the bootloader line of the release notes (version, size, boot sector CRC = DP 136);
         with full.bin also checks that its boot sector is boot.bin padded with 0xFF
@@ -230,6 +235,58 @@ def describe_boot(boot):
     return bid, crc, kind
 
 
+def _install_gates(boot, app, h, lines, parts):
+    """The gates of an SWD install after the file's own (header, CRC): boot is the 4 KB boot
+    sector, app the image. parts: the image comes apart from the bootloader, so its end may go
+    into the hidden flash (a full image cannot hold one)."""
+    if h.flags & FLAG_SIM:
+        raise Refused("SIM bench build: never on a module that goes back on the mains")
+    bid, crc, kind = describe_boot(boot)
+    lines += [f"image: PY32 {describe(h)}, app {h.size} bytes",
+              f"bootloader: {kind}, {boot_used(boot)} of {BOOT_SIZE} bytes used",
+              f"boot sector CRC-32: 0x{crc:08X} (DP 136 after the install)"]
+    p = boot_vector_problem(boot)
+    if p:
+        raise Refused(p)
+    p = app_problem(app, h)                               # the last gate before a permanent install
+    if p:
+        raise Refused(f"app: {p}")
+    if h.size > BOOT_APP_MAX and not parts:
+        raise Refused(f"app of {h.size} bytes: its last {h.size - BOOT_APP_MAX} go into the hidden flash "
+                      "past the settings ring, which no full image can hold; give install.sh the "
+                      "app image and the bootloader apart (IMAGE=<app.img> BOOT=<boot.bin>, "
+                      "docs/INSTALL-PROGRAMMER.md)")
+    if h.flags & FLAG_MEASURE:
+        lines.append("MEASUREMENT build: outputs off, takes no update (back over SWD)")
+    if h.flags & FLAG_DIAG:
+        lines.append("DIAGNOSTICS build: takes no update (back over SWD)")
+    if bid is None:
+        raise Refused("the image's bootloader has no boot_id (v1 or older): every module keeps the "
+                      "bootloader it gets now for good, and v1 is not installed")
+    p = boot_id_problem(bid)
+    if p:
+        raise Refused(f"bootloader identity: {p}")
+    if h.size > bid["app_max"]:
+        raise Refused(f"app of {h.size} bytes, the bootloader takes {bid['app_max']}")
+
+
+def _settings_gate(low_size, h, erase_settings, keep_settings, lines):
+    """low_size: the bytes pyOCD writes from 0x08000000 (the whole file)."""
+    if low_size <= BOOT_SIZE + APP_LIMIT_LEGACY:
+        return
+    if erase_settings:
+        lines.append("ERASE_SETTINGS=1: the settings in sector 4 are erased with the write")
+    elif keep_settings:
+        # The app's layout keeps its ring in the sector's upper 2 KB (RING_HIGH, required for
+        # an app over 12 KB by app_problem): the image ends below 0x08004800.
+        lines.append("settings kept: sector 4 is read first and written back with the image's "
+                     "start merged in (the settings ring from 0x08004800 unchanged)")
+    else:
+        raise Refused(f"the image reaches past 0x08004000 (app {h.size} bytes): pyOCD erases whole "
+                      "4 KB sectors, so writing it ERASES THE SETTINGS RING (sector 4). "
+                      "ERASE_SETTINGS=1 to accept that")
+
+
 def check_full(full, erase_settings=False, lines=None, keep_settings=False):
     """The whole-flash image an SWD install writes (section 11, install.sh). Returns the lines
     to show (also collected in `lines` when given, so a refusal can show them); raises Refused."""
@@ -250,55 +307,43 @@ def check_full(full, erase_settings=False, lines=None, keep_settings=False):
         raise Refused("app CRC 0: the bootloader uses 0 for 'no image'")
     if any(b != 0xFF for b in rest[h.size:]):
         raise Refused("bytes after the app's end are not 0xFF (not made by mkimage.py --full?)")
-    if h.flags & FLAG_SIM:
-        raise Refused("SIM bench build: never on a module that goes back on the mains")
-    bid, crc, kind = describe_boot(boot)
-    lines += [f"image: PY32 {describe(h)}, app {h.size} bytes",
-              f"bootloader: {kind}, {boot_used(boot)} of {BOOT_SIZE} bytes used",
-              f"boot sector CRC-32: 0x{crc:08X} (DP 136 after the install)"]
-    p = boot_vector_problem(boot)
-    if p:
-        raise Refused(p)
-    p = app_problem(app, h)                               # the last gate before a permanent install
-    if p:
-        raise Refused(f"app: {p}")
-    if h.size > BOOT_APP_MAX:
-        raise Refused(f"app of {h.size} bytes: its last {h.size - BOOT_APP_MAX} go into the hidden flash "
-                      "past the settings ring, which no full image can hold; the bootloader "
-                      "installs it over the UART (docs/INSTALL-PROGRAMMER.md)")
-    if h.flags & FLAG_MEASURE:
-        lines.append("MEASUREMENT build: outputs off, takes no update (back over SWD)")
-    if h.flags & FLAG_DIAG:
-        lines.append("DIAGNOSTICS build: takes no update (back over SWD)")
-    if bid is None:
-        raise Refused("the image's bootloader has no boot_id (v1 or older): every module keeps the "
-                      "bootloader it gets now for good, and v1 is not installed")
-    p = boot_id_problem(bid)
-    if p:
-        raise Refused(f"bootloader identity: {p}")
-    if h.size > bid["app_max"]:
-        raise Refused(f"app of {h.size} bytes, the bootloader takes {bid['app_max']}")
-    if len(full) > BOOT_SIZE + APP_LIMIT_LEGACY:          # what pyOCD writes is the whole file
-        if erase_settings:
-            lines.append("ERASE_SETTINGS=1: the settings in sector 4 are erased with the write")
-        elif keep_settings:
-            # The app's layout keeps its ring in the sector's upper 2 KB (RING_HIGH, required for
-            # an app over 12 KB by app_problem above): the image ends below 0x08004800.
-            lines.append("settings kept: sector 4 is read first and written back with the image's "
-                         "start merged in (the settings ring from 0x08004800 unchanged)")
-        else:
-            raise Refused(f"the image reaches past 0x08004000 (app {h.size} bytes): pyOCD erases whole "
-                          "4 KB sectors, so writing it ERASES THE SETTINGS RING (sector 4). "
-                          "ERASE_SETTINGS=1 to accept that")
+    _install_gates(boot, app, h, lines, parts=False)
+    _settings_gate(len(full), h, erase_settings, keep_settings, lines)   # pyOCD writes the whole file
     return lines
+
+
+def check_parts(boot, app, erase_settings=False, lines=None, keep_settings=False):
+    """A bootloader and an app image apart, as a build and a release without a full image have
+    them (an app over 14 KB: section 18). The gates of check_full. Returns (lines, low, hidden):
+    low goes to 0x08000000 (the boot sector, then the image's bytes in the app area), hidden to
+    HIDDEN_BASE (empty for an app of at most 14 KB). Raises Refused."""
+    lines = [] if lines is None else lines
+    boot, app = bytes(boot), bytes(app)
+    if len(boot) > BOOT_SIZE:
+        raise Refused(f"bootloader is {len(boot)} bytes, max {BOOT_SIZE}")
+    if len(app) < APP_SIZE_MIN or app[APP_HEADER_OFFSET:][:4] != b"APDZ":
+        raise Refused("no app header at offset 0xC0 (not an app image?)")
+    try:
+        h = finished(app)                                 # size == length, CRC, CRC != 0
+    except Refused as e:
+        raise Refused(f"app image: {e}") from None
+    sector = boot + b"\xff" * (BOOT_SIZE - len(boot))
+    _install_gates(sector, app, h, lines, parts=True)
+    low, hidden = sector + app[:BOOT_APP_MAX], app[BOOT_APP_MAX:]
+    if hidden:
+        lines.append(f"hidden flash: the image's last {len(hidden)} bytes go to 0x{HIDDEN_BASE:08X}, "
+                     "written and read back before anything else")
+    _settings_gate(len(low), h, erase_settings, keep_settings, lines)
+    return lines, low, hidden
 
 
 def release_notes_line(boot, full=None):
     if full is not None and bytes(full[:BOOT_SIZE]) != bytes(boot) + b"\xff" * (BOOT_SIZE - len(boot)):
         raise Refused("the full image's boot sector is not boot.bin padded with 0xFF")
     bid, crc, kind = describe_boot(boot)
+    what = "this release's zdms16_py32_full.bin" if full is not None else "this release"
     return (f"Bootloader: {kind}, {len(boot)} of {BOOT_SIZE} bytes. Boot sector CRC-32 "
-            f"(DP 136 after an SWD install of this release's zdms16_py32_full.bin): 0x{crc:08X}.")
+            f"(DP 136 after an SWD install of {what}): 0x{crc:08X}.")
 
 
 def main(argv):
@@ -315,6 +360,21 @@ def main(argv):
                            keep_settings="--keep-settings" in opts)
             finally:
                 print("\n".join(lines), flush=True)
+        elif (len(args) == 5 and args[0] == "parts" and opts <= {"--erase-settings", "--keep-settings"}
+                and not {"--erase-settings", "--keep-settings"} <= opts):
+            with open(args[1], "rb") as f:
+                boot = f.read()
+            with open(args[2], "rb") as f:
+                app = f.read()
+            lines = []
+            try:
+                _, low, hidden = check_parts(boot, app, "--erase-settings" in opts, lines,
+                                             keep_settings="--keep-settings" in opts)
+            finally:
+                print("\n".join(lines), flush=True)
+            for path, data in ((args[3], low), (args[4], hidden)):   # only an accepted image
+                with open(path, "wb") as f:
+                    f.write(data)
         elif len(args) in (2, 3) and args[0] == "notes" and not opts:
             files = []
             for path in args[1:]:

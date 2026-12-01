@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 import zlib
 
 sys.dont_write_bytecode = True                    # no __pycache__ in tools/
@@ -74,6 +75,16 @@ def boot_v2(size=3252, features=0x0F, app_max=0x3800, mailbox=0x20000BE0, versio
     struct.pack_into("<II", d, 0, 0x20000BE0, 0x08000101)
     struct.pack_into("<IBBHII", d, 0x10, 0x4C42444F, version, features, 0xFFFF, app_max, mailbox)
     return bytes(d)
+
+
+def boot_v3(size=3628):
+    """Bootloader v3: the hidden flash (docs/BOOTLOADER.md section 18), images up to 26 KB."""
+    return boot_v2(size, features=0x1F, app_max=0x6800, version=3)
+
+
+def hidden_img(size=15 * KB + 4, **kw):
+    """An app over 14 KB: its bytes past 14 KB go into the hidden flash."""
+    return finished_img(0x9D, CONFIRMS | RING_HIGH, 300, size=size, **kw)
 
 
 def boot_v1(size=2136):
@@ -633,15 +644,96 @@ class FullImageCheck(ToolRun):
         self.assertEqual(rc, 0, out)
         self.assertIn("MEASUREMENT build", out)
 
+    def parts(self, boot, img, *opts):
+        for name in ("low.bin", "hidden.bin"):
+            if os.path.exists(self.path(name)):
+                os.remove(self.path(name))
+        rc, out = self.run_py("fwimage.py", "parts", self.path("b.bin", boot), self.path("a.img", img),
+                              self.path("low.bin"), self.path("hidden.bin"), *opts)
+        files = []
+        for name in ("low.bin", "hidden.bin"):
+            if os.path.exists(self.path(name)):
+                with open(self.path(name), "rb") as f:
+                    files.append(f.read())
+        return rc, out, files
+
+    def test_parts_of_an_app_over_14_kb(self):
+        """Bootloader and app image apart: the boot sector and the app area for 0x08000000, the
+        image's end for the hidden flash."""
+        boot, img = boot_v3(), hidden_img()
+        rc, out, files = self.parts(boot, img, "--keep-settings")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(files, [boot + b"\xff" * (4096 - len(boot)) + img[:14 * KB], img[14 * KB:]])
+        self.assertEqual(len(files[0]), 0x4800)                       # ends where the settings ring starts
+        self.assertEqual(fw.image_addr(14 * KB), 0x08005000)
+        self.assertIn("bootloader: version 3 (features 0x1F tries+probe+button+link+hidden, app max 26624", out)
+        self.assertIn(f"boot sector CRC-32: 0x{fw.boot_sector_crc(boot):08X} (DP 136", out)
+        self.assertIn(f"hidden flash: the image's last {len(img) - 14 * KB} bytes go to 0x08005000", out)
+        self.assertIn("settings kept", out)
+        rc, out, files = self.parts(boot, img, "--erase-settings")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("the settings in sector 4 are erased", out)
+        rc, out, files = self.parts(boot, img)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("ERASES THE SETTINGS RING", out)
+        self.assertEqual(files, [], "a refused image leaves no file to load")
+        rc, out, files = self.parts(boot, img, "--keep-settings", "--erase-settings")
+        self.assertNotEqual(rc, 0)
+        # the largest image v3 takes, and 4 bytes more
+        rc, out, files = self.parts(boot, hidden_img(26 * KB), "--keep-settings")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(files[1]), 12 * KB)
+        rc, out, files = self.parts(boot, hidden_img(26 * KB + 4), "--keep-settings")
+        self.assertNotEqual(rc, 0)
+        self.assertEqual(files, [])
+
+    def test_parts_of_an_app_up_to_14_kb_is_its_full_image(self):
+        for boot, img, opts in ((boot_v2(), finished_img(), ()),
+                                (boot_v3(), finished_img(), ()),
+                                (boot_v2(), finished_img(0x9D, CONFIRMS | RING_HIGH, 300, size=14 * KB), ("--keep-settings",))):
+            rc, out, files = self.parts(boot, img, *opts)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(files, [full_img(boot, img), b""])
+            self.assertNotIn("hidden flash", out)
+
+    def test_parts_refusals(self):
+        """The gates of a full image, and the parts' own."""
+        boot, img = boot_v3(), hidden_img()
+        bad = bytearray(img)
+        bad[0x3900] ^= 1                                              # in the hidden part: the CRC covers it
+        for b, i, msg in ((boot_v2(), img, "the bootloader takes 14336"),
+                          (boot_v1(), finished_img(), "has no boot_id (v1 or older)"),
+                          (boot, bytes(bad), "CRC mismatch"),
+                          (boot, img + b"\xff", "header magic or size"),
+                          (boot, img[:100], "no app header at offset 0xC0"),
+                          (boot, full_img(boot, finished_img()), "no app header at offset 0xC0"),
+                          (boot + b"\0" * 1024, img, "bootloader is 4652 bytes, max 4096"),
+                          (b"\xff" * 64, img, "not a bootloader for sector 0"),
+                          (boot, finished_img(0xBF, SIM | CONFIRMS, 0xFFFE), "SIM bench build"),
+                          (boot, finished_img(0x9D, CONFIRMS, 300, size=15 * KB), "only with RING_HIGH"),
+                          (boot, hidden_img(sp=0x20000C00), "not 0x20000BE0")):
+            rc, out, files = self.parts(b, i, "--keep-settings")
+            self.assertNotEqual(rc, 0, msg)
+            self.assertIn(msg, out)
+            self.assertEqual(files, [], msg)
+
+    def test_full_image_of_an_app_over_14_kb_names_the_way(self):
+        rc, out = self.check(full_img(boot_v3(), hidden_img()), "--keep-settings")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("no full image can hold", out)
+        self.assertIn("IMAGE=<app.img> BOOT=<boot.bin>", out)
+
     def test_release_notes_line(self):
         boot = boot_v2()
         rc, out = self.run_py("fwimage.py", "notes", self.path("b.bin", boot))
         self.assertEqual(rc, 0, out)
+        self.assertIn("after an SWD install of this release)", out)
         self.assertIn(f"{len(boot)} of 4096 bytes", out)
         self.assertIn(f"0x{fw.boot_sector_crc(boot):08X}", out)
         f = self.path("f.bin", full_img(boot, finished_img()))
         rc, out = self.run_py("fwimage.py", "notes", self.path("b.bin"), f)
         self.assertEqual(rc, 0, out)
+        self.assertIn("of this release's zdms16_py32_full.bin)", out)
         rc, out = self.run_py("fwimage.py", "notes", self.path("b.bin"), self.path("g.bin", full_img(boot_v1(), finished_img())))
         self.assertNotEqual(rc, 0)
         self.assertIn("not boot.bin padded", out)
@@ -962,6 +1054,61 @@ class ElfChecks(unittest.TestCase):
         self.assertIn("tools/fwimage.py", ci.split("sparse-checkout: |", 1)[1].split("sparse-checkout-cone-mode", 1)[0])
 
 
+# --- tools/swd/make_opt_pack.sh -----------------------------------------------------------------
+class OptPack(ToolRun):
+    PDSC = '''<package><devices><family>
+<device Dname="PY32F002Ax5">
+  <memory name="IROM1" access="rx" start="0x08000000" size="0x00005000" startup="1" default="1"/>
+  <memory name="IRAM1" access="rw" start="0x20000000" size="0x00000C00" init   ="0" default="1"/>
+  <algorithm name="Flash/PY32F0xx_20.FLM" start="0x08000000" size="0x00005000" default="1"/>
+  <algorithm name="Flash/PY32F0xx_OPT.FLM" start="0x1FFF3080" size="0x00000010" default="0"/>
+</device>
+<device Dname="PY32F030x6">
+  <memory name="IROM1" access="rx" start="0x08000000" size="0x00005000" startup="1" default="1"/>
+  <algorithm name="Flash/PY32F0xx_20.FLM" start="0x08000000" size="0x00005000" default="1"/>
+  <algorithm name="Flash/PY32F0xx_OPT.FLM" start="0x1FFF3080" size="0x00000010" default="0"/>
+</device></family></devices></package>'''
+
+    def make(self, pdsc, flm=("Flash/PY32F0xx_20.FLM", "Flash/PY32F0xx_32.FLM", "Flash/PY32F0xx_OPT.FLM")):
+        src = self.path("template")
+        os.makedirs(os.path.join(src, "Misc"), exist_ok=True)
+        with zipfile.ZipFile(os.path.join(src, "Misc", "Puya.PY32F0xx_DFP.1.1.7.pack"), "w") as z:
+            z.writestr("Puya.PY32F0xx_DFP.pdsc", pdsc)
+            for name in flm:
+                z.writestr(name, b"flm")
+        p = subprocess.run(["bash", os.path.join(TOOLS, "swd", "make_opt_pack.sh"), src, self.path("out")],
+                           capture_output=True, text=True)
+        return p.returncode, p.stdout + p.stderr
+
+    def test_the_pack_gets_the_option_bytes_and_32_kb(self):
+        """Only the PY32F002Ax5's entry changes: the option-byte algorithm on, 32 KB of flash with
+        the 32 KB algorithm, the RAM as it was. install.sh looks for exactly that algorithm line."""
+        rc, out = self.make(self.PDSC)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out.strip(), self.path("out") + "/Puya.PY32F0xx_DFP.1.1.7-opt.pack")
+        with zipfile.ZipFile(out.strip()) as z:
+            t = z.read("Puya.PY32F0xx_DFP.pdsc").decode()
+            self.assertEqual(z.read("Flash/PY32F0xx_32.FLM"), b"flm")
+        ours, other = t.split('<device Dname="PY32F030x6">')
+        self.assertIn('<memory name="IROM1" access="rx" start="0x08000000" size="0x00008000" startup="1" default="1"/>', ours)
+        self.assertIn('<memory name="IRAM1" access="rw" start="0x20000000" size="0x00000C00"', ours)
+        self.assertIn('<algorithm name="Flash/PY32F0xx_32.FLM" start="0x08000000" size="0x00008000" default="1"/>', ours)
+        self.assertIn('<algorithm name="Flash/PY32F0xx_OPT.FLM" start="0x1FFF3080" size="0x00000010" default="1"/>', ours)
+        self.assertNotIn("PY32F0xx_20.FLM", ours)
+        self.assertEqual(other, self.PDSC.split('<device Dname="PY32F030x6">')[1])
+        with open(os.path.join(TOOLS, "swd", "install.sh")) as f:
+            self.assertIn('\'name="Flash/PY32F0xx_32.FLM" start="0x08000000" size="0x00008000"\' in block', f.read())
+
+    def test_a_pack_that_differs_is_refused(self):
+        rc, out = self.make(self.PDSC.replace('size="0x00005000" startup="1"', 'size="0x00006000" startup="1"', 1))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("line not found in the PY32F002Ax5 entry", out)
+        self.assertFalse(os.path.exists(self.path("out") + "/Puya.PY32F0xx_DFP.1.1.7-opt.pack"))
+        rc, out = self.make(self.PDSC, flm=("Flash/PY32F0xx_20.FLM", "Flash/PY32F0xx_OPT.FLM"))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("no Flash/PY32F0xx_32.FLM in the pack", out)
+
+
 # --- fake chip tools for install.sh and make flash ---------------------------------------------
 # The chip in $FAKE_STATE/state.json: option bytes, flash, the mailbox's boot word, the firmware
 # on the flash ("stock", "v1", "v2" bootloader, "empty"), whether the core runs, and DBGMCU's
@@ -978,7 +1125,11 @@ class ElfChecks(unittest.TestCase):
 #  - a reset clears the freeze (DBGMCU may keep it; the tools must not count on that);
 #  - option bytes take effect at OBL_LAUNCH or a power-up; removing the read protection erases
 #    the flash;
-#  - a v2 or v1 bootloader writes a fresh boot word (tries 1) at every boot.
+#  - a v2 or v1 bootloader writes a fresh boot word (tries 1) at every boot;
+#  - pyocd load erases the 4 KB sectors it writes into whole (nothing of them kept) and leaves
+#    the others alone; it writes only where the pack says the PY32F002Ax5 has flash (20 KB, or
+#    32 KB with the pack of make_opt_pack.sh). $FAKE_HIDDEN_BAD: the flash from 0x08005000 does
+#    not hold what is written (Puya does not guarantee it).
 FAKE_COMMON = r'''#!/usr/bin/env python3
 import json, os, sys
 SF = os.path.join(os.environ["FAKE_STATE"], "state.json")
@@ -1063,11 +1214,34 @@ elif cmd == "load":
         st["pending_ob"] = data.hex()
         log("ob_write", data.hex())
     else:
-        if not st["wrpr"] & 1:
+        off = base - 0x08000000
+        end = off + len(data)
+        if off < 0x1000 and not st["wrpr"] & 1:
             log("load_refused_wrp"); save(); sys.exit("write protected")
-        st["flash"] = data.hex()
-        st["fw"] = "v2" if data[0x10:0x14] == bytes.fromhex("4f44424c") else "v1"
-        log("load", len(data))
+        kb = 20
+        try:
+            import zipfile
+            with zipfile.ZipFile(a[a.index("--pack") + 1]) as z:
+                t = z.read("Puya.PY32F0xx_DFP.pdsc").decode()
+            i = t.index('<device Dname="PY32F002Ax5">')
+            if "PY32F0xx_32.FLM" in t[i:t.index("</device>", i)]:
+                kb = 32
+        except Exception:
+            pass
+        if end > kb * 1024:
+            log("load_refused_no_flash", off, len(data)); save(); sys.exit("no flash region there")
+        fl = bytes.fromhex(st["flash"])
+        if "--erase" in a and a[a.index("--erase") + 1] == "chip":
+            fl = b""                                # everything goes, the hidden flash too
+        s0, s1 = off & ~0xFFF, (end + 0xFFF) & ~0xFFF
+        head = fl[:s0] + b"\xff" * (s0 - len(fl[:s0])) + b"\xff" * (off - s0)
+        tail = fl[s1:]                              # the sectors after: untouched
+        if os.environ.get("FAKE_HIDDEN_BAD") and off >= 0x5000:
+            data = bytes([data[0] ^ 0x10]) + data[1:]
+        st["flash"] = (head + data + (b"\xff" * (s1 - end) + tail if tail else b"")).hex()
+        if off == 0:
+            st["fw"] = "v2" if data[0x10:0x14] == bytes.fromhex("4f44424c") else "v1"
+        log("load", len(data), off)
     if "--no-reset" not in a: reset("load")
 elif cmd == "reset":
     reset("reset")
@@ -1128,12 +1302,26 @@ class FakeChip(unittest.TestCase):
                 f.write(text)
             os.chmod(p, 0o755)
         self.pack = os.path.join(d, "pack")
-        open(self.pack, "w").close()
+        self.make_pack(32)
         self.rel = os.path.join(d, "release")
         os.makedirs(self.rel)
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def make_pack(self, kb):
+        """The pack as tools/swd/make_opt_pack.sh makes it (32: the hidden flash covered), or as it
+        made it before (20); another device's entry names the 32 KB algorithm in both."""
+        size = {20: "0x00005000", 32: "0x00008000"}[kb]
+        pdsc = f'''<package><devices><family>
+<device Dname="PY32F002Ax4"><algorithm name="Flash/PY32F0xx_32.FLM" start="0x08000000" size="0x00008000" default="0"/></device>
+<device Dname="PY32F002Ax5">
+  <memory name="IROM1" access="rx" start="0x08000000" size="{size}" startup="1" default="1"/>
+  <algorithm name="Flash/PY32F0xx_{kb}.FLM" start="0x08000000" size="{size}" default="1"/>
+  <algorithm name="Flash/PY32F0xx_OPT.FLM" start="0x1FFF3080" size="0x00000010" default="1"/>
+</device></family></devices></package>'''
+        with zipfile.ZipFile(self.pack, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("Puya.PY32F0xx_DFP.pdsc", pdsc)
 
     def chip(self, optr=0x0000F9AA, wrpr=0xFFFF, ram=(0xB2000003, 0xB2000003 ^ 0xFFFFFFFF), fw_on_chip=None):
         """A chip just powered from the probe: its firmware runs (a stock one when read-protected)."""
@@ -1410,15 +1598,201 @@ class FakeChip(unittest.TestCase):
         self.assertIn("could not download", out)
 
     def test_release_without_a_full_image(self):
-        """A hidden-flash release (2.2.8 on) has no full image: told, nothing written."""
-        self.release_files()
+        """A release that lists no full image: its bootloader and app image are written apart, and
+        the result is what its full image would have been. One it lists but lacks: a failed download."""
+        files = self.release_files()
         os.remove(os.path.join(self.rel, "zdms16_py32_full.bin"))
         self.chip()
         rc, out = self.install("release")
         self.assertNotEqual(rc, 0)
-        self.assertIn("has no full image", out)
+        self.assertIn("could not download zdms16_py32_full.bin", out)
+        self.assertEqual(self.st()["log"], [])
+        self.release_files(drop="zdms16_py32_full.bin")
+        os.remove(os.path.join(self.rel, "zdms16_py32_full.bin"))
+        rc, out = self.install("release")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("SHA256SUMS of v2.1.13: bootloader and app image OK", out)
+        self.assertNotIn("hidden flash", out)
+        self.assertEqual(bytes.fromhex(self.st()["flash"]), files["zdms16_py32_full.bin"])
+        self.assert_every_reset_clean()
+        # tampered with: refused before anything is done
+        for name in ("boot.bin", "zdms16_py32.img"):
+            self.release_files(drop="zdms16_py32_full.bin", tamper=name)
+            os.remove(os.path.join(self.rel, "zdms16_py32_full.bin"))
+            self.chip()
+            rc, out = self.install("release")
+            self.assertNotEqual(rc, 0, name)
+            self.assertIn("do not match its SHA256SUMS", out)
+            self.assertEqual(self.st()["log"], [])
+        self.release_files()
+        rc, out = self.install("release", BOOT=os.path.join(self.rel, "boot.bin"))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("BOOT is not for IMAGE=release", out)
+
+    # --- an app over 14 KB: its end in the hidden flash (bootloader v3, 2.2.8 on) ---------------
+    RING = bytes(range(256)) * 8                                      # 2 KB of "settings" at 0x08004800
+
+    def hidden_release(self, boot=None, img=None):
+        boot, img = boot or boot_v3(), img or hidden_img()
+        files = {"boot.bin": boot, "zdms16_py32.img": img, "secondary_mcu_image.c": b"x"}
+        for k, v in files.items():
+            with open(os.path.join(self.rel, k), "wb") as f:
+                f.write(v)
+        with open(os.path.join(self.rel, "SHA256SUMS"), "w") as f:
+            f.write("".join(f"{hashlib.sha256(v).hexdigest()}  {k}\n" for k, v in files.items()))
+        return boot, img
+
+    def old_flash(self, data):
+        st = self.st()
+        st["flash"] = data.hex()
+        with open(os.path.join(self.tmp.name, "state.json"), "w") as f:
+            json.dump(st, f)
+
+    def assert_hidden_install(self, boot, img, ring):
+        fl = bytes.fromhex(self.st()["flash"])
+        fl += b"\xff" * (0x8000 - len(fl))
+        self.assertEqual(fl[:0x1000], boot + b"\xff" * (0x1000 - len(boot)))
+        self.assertEqual(fl[0x1000:0x4800], img[:0x3800])              # the app area
+        self.assertEqual(fl[0x4800:0x5000], ring)                      # the settings ring
+        self.assertEqual(fl[0x5000:0x5000 + len(img) - 0x3800], img[0x3800:])   # the hidden flash
+        self.assertEqual(fl[0x5000 + len(img) - 0x3800:].strip(b"\xff"), b"")
+
+    def test_hidden_release_over_a_v2_module(self):
+        """2.2.6 under bootloader v2 becomes a release with a hidden part: the hidden flash is
+        written and read back first, then bootloader v3 and the app area; the settings stay."""
+        boot, img = self.hidden_release()
+        self.chip()
+        self.old_flash(b"\xaa" * 0x4800 + self.RING)
+        rc, out = self.install("release")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("bootloader: version 3 (features 0x1F tries+probe+button+link+hidden", out)
+        self.assertIn(f"hidden flash: the image's last {len(img) - 0x3800} bytes go to 0x08005000", out)
+        self.assertIn("settings kept", out)
+        self.assertIn(f"DONE: firmware written and checked (hidden flash too); boot sector CRC 0x{fw.boot_sector_crc(boot):08X}", out)
+        self.assert_hidden_install(boot, img, self.RING)
+        self.assertEqual([e[2] for e in self.events("load")], [0x5000, 0])   # the hidden part first
+        self.assertEqual(self.events("ob_write"), [])
+        self.assertEqual(len(self.events("reset")), 3)                # after each load, then the final one
+        self.assert_every_reset_clean()
+        self.assertEqual(self.events("resume"), [])
+        # again over itself, and with ERASE_SETTINGS=1 the ring goes
+        rc, out = self.install("release")
+        self.assertEqual(rc, 0, out)
+        self.assert_hidden_install(boot, img, self.RING)
+        rc, out = self.install("release", ERASE_SETTINGS=1)
+        self.assertEqual(rc, 0, out)
+        self.assert_hidden_install(boot, img, b"\xff" * 0x800)
+        self.assert_every_reset_clean()
+
+    def test_hidden_release_on_a_stock_module(self):
+        self.hidden_release()
+        boot, img = boot_v3(), hidden_img()
+        self.chip(optr=0x0000F855)
+        rc, out = self.install("release", YES=1)
+        self.assertEqual(rc, 0, out)
+        self.assert_hidden_install(boot, img, b"\xff" * 0x800)
+        self.assertEqual([r[1] for r in self.events("reset")], ["load", "obl", "load", "load", "commander"])
+        self.assertEqual([r[4] for r in self.events("reset")], ["stock", "empty", "empty", "v2", "v2"])
+        self.assertEqual([e[2] for e in self.events("load")], [0x5000, 0])
+        self.assert_every_reset_clean()
+
+    def test_hidden_flash_that_does_not_hold(self):
+        """The chip's hidden flash reads back differently: refused with the bootloader and the
+        app on it untouched, and the way on named."""
+        self.hidden_release()
+        old = b"\xaa" * 0x4800 + self.RING
+        self.chip()
+        self.old_flash(old)
+        rc, out = self.install("release", FAKE_HIDDEN_BAD=1)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("the hidden flash reads back differently", out)
+        self.assertIn("were not touched", out)
         self.assertIn("IMAGE=release:v2.2.6", out)
-        self.assertEqual(self.events("load"), [])
+        self.assertEqual(bytes.fromhex(self.st()["flash"])[:0x5000], old)
+        self.assertEqual([e[2] for e in self.events("load")], [0x5000])
+        self.assertNotIn("DONE", out)
+
+    def test_hidden_needs_the_32_kb_pack(self):
+        """A pack made before the hidden flash was written says 20 KB: told before anything is
+        done. An image without a hidden part installs with it as before."""
+        self.hidden_release()
+        self.make_pack(20)
+        self.chip()
+        rc, out = self.install("release")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("run tools/swd/make_opt_pack.sh again", out)
+        self.assertEqual(self.st()["log"], [])
+        with open(self.pack, "w"):                                     # not a pack at all
+            pass
+        rc, out = self.install("release")
+        self.assertIn("run tools/swd/make_opt_pack.sh again", out)
+        self.assertEqual(self.st()["log"], [])
+        self.make_pack(20)
+        full = full_img(boot_v2(), finished_img())
+        rc, out = self.install(full)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(bytes.fromhex(self.st()["flash"]), full)
+        # the rule of the fake behind this: no pyOCD write past the pack's flash
+        script = self.mutant(("sys.exit(0 if 'name=\"Flash/PY32F0xx_32.FLM\"", "sys.exit(0 if True or 'name=\"Flash/PY32F0xx_32.FLM\""))
+        self.chip()
+        rc, out = self.install("release", script=script)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("hidden flash write failed", out)
+        self.assertTrue(self.events("load_refused_no_flash"))
+
+    def test_app_image_with_its_bootloader(self):
+        """IMAGE=<app image>: with BOOT, or boot.bin next to it; what a full image would write."""
+        boot, img = boot_v2(), finished_img()
+        d = os.path.join(self.tmp.name, "b")
+        os.makedirs(d)
+        paths = {}
+        for name, data in (("zdms16_py32.img", img), ("boot.bin", boot), ("other_boot.bin", boot_v3())):
+            paths[name] = os.path.join(d, name)
+            with open(paths[name], "wb") as f:
+                f.write(data)
+        self.chip()
+        rc, out = self.install(paths["zdms16_py32.img"])
+        self.assertEqual(rc, 0, out)
+        self.assertIn(f"bootloader {paths['boot.bin']}", out)
+        self.assertEqual(bytes.fromhex(self.st()["flash"]), full_img(boot, img))
+        rc, out = self.install(paths["zdms16_py32.img"], BOOT=paths["other_boot.bin"])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("bootloader: version 3", out)
+        self.assertEqual(bytes.fromhex(self.st()["flash"]), full_img(boot_v3(), img))
+        self.assert_every_reset_clean()
+        # refusals, before anything is done
+        self.chip()
+        for kw, image, msg in (({"BOOT": paths["boot.bin"]}, full_img(boot, img), "BOOT is for an app image"),
+                               ({"BOOT": os.path.join(d, "none.bin")}, paths["zdms16_py32.img"], "needs its bootloader"),
+                               ({"BOOT": paths["boot.bin"]}, hidden_img(), "the bootloader takes 14336"),
+                               ({"BOOT": paths["zdms16_py32.img"]}, paths["zdms16_py32.img"], "not a bootloader for sector 0")):
+            if isinstance(image, bytes) and image[HDR:HDR + 4] == b"APDZ":
+                with open(os.path.join(d, "big.img"), "wb") as f:
+                    f.write(image)
+                image = os.path.join(d, "big.img")
+            rc, out = self.install(image, **kw)
+            self.assertNotEqual(rc, 0, msg)
+            self.assertIn(msg, out)
+            self.assertEqual(self.st()["log"], [], msg)
+
+    def test_hidden_mutants_are_caught(self):
+        """The fake chip notices: no boot word clear and watchdog freeze before the hidden
+        write, and the hidden part written after the bootloader."""
+        boot, img = self.hidden_release()
+        clear = ('    zero_boot_word                                 # pyOCD resets after the write\n'
+                 '    py load --erase sector --format bin --base-address 0x08005000')
+        self.chip()
+        rc, out = self.install("release", script=self.mutant((clear, '    py load --erase sector --format bin --base-address 0x08005000')))
+        resets = [r for r in self.events("reset") if r[4] in ("v1", "v2") and r[2:4] != [0, 0]]
+        self.assertTrue(resets or self.st()["halted_without_freeze"], out)
+        shutil.rmtree(os.path.join(self.tmp.name, "mutant"))
+        # a write of the rest that erases the whole chip: the hidden part is gone, and that is seen
+        self.chip()
+        rc, out = self.install("release", script=self.mutant(
+            ('py load --erase sector --format bin --base-address 0x08000000', 'py load --erase chip --format bin --base-address 0x08000000')))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("the hidden flash no longer holds the image's end", out)
+        self.assertNotIn("DONE", out)
 
     def test_release_old_style_sums(self):
         self.release_files(sums_prefix="build/")

@@ -9,7 +9,8 @@
 #      off, if it was on), written at once
 #   3. option reload without a power cycle (FLASH_CR OBL_LAUNCH); if the chip does not come
 #      back, it asks you to lift the probe and press it again
-#   4. full image (bootloader + app) written and checked, core started
+#   4. the image written and checked, core started: bootloader and app, and for an app over
+#      14 KB first its end in the hidden flash (0x08005000, docs/BOOTLOADER.md section 18)
 #   5. with WRP=1: sector 0 (the bootloader) write-protected, reloaded and checked
 #
 # The bootloader written here stays on the module for good (docs/BOOTLOADER.md): the image's
@@ -21,10 +22,16 @@
 # and the option reload only gives the stock firmware time to take the SWD pins.
 #
 # Environment:
-#   IMAGE=<zdms16_py32_full.bin>   default: fw/build/zdms16_py32_full.bin; IMAGE=release takes
-#                                  the newest release from GitHub, IMAGE=release:vX.Y.Z that
-#                                  one; both are checked against the release's SHA256SUMS,
-#                                  bootloader region included (boot.bin + app image)
+#   IMAGE=<file>                   an app image (zdms16_py32.img), written with the bootloader
+#                                  in BOOT, or a full image (zdms16_py32_full.bin: bootloader
+#                                  + app in one file; none exists of an app over 14 KB).
+#                                  Default: this repo's build, build/zdms16_py32.img.
+#                                  IMAGE=release takes the newest release from GitHub,
+#                                  IMAGE=release:vX.Y.Z that one; both are checked against the
+#                                  release's SHA256SUMS (bootloader, app image, and the full
+#                                  image of a release that has one)
+#   BOOT=<boot.bin>                the bootloader for an app image. Default: boot.bin next to
+#                                  the image, else this repo's build-boot/boot.bin
 #   ERASE_SETTINGS=1               an image over 12 KB erases the settings in sector 4 (pyOCD
 #                                  erases whole 4 KB sectors). Without it such an image keeps
 #                                  them: sector 4 is read first and written back with the
@@ -43,7 +50,9 @@ PYOCD="${PYOCD:-$ROOT/.venv/bin/pyocd}"
 PACK="${PACK:-$ROOT/pack/Puya.PY32F0xx_DFP.1.1.7-opt.pack}"
 FREQ="${FREQ:-4000000}"
 PROBE="${PROBE:-cmsis-dap}"
-IMAGE="${IMAGE:-$FW/build/zdms16_py32_full.bin}"
+IMAGE="${IMAGE:-}"
+BOOT="${BOOT:-}"
+HIDDEN=""                                         # the image's part for the hidden flash, if any
 REPO_URL="${REPO_URL:-https://github.com/patapovich/open-dimmer}"
 OB_IMAGE="$FW/tools/swd/ob_bor25.bin"            # RDP 0xAA (none) + BOR on at 2.5 V, WRPR 0xFFFF
 STOCK=""                                          # 1 while a read-protected (stock) firmware is on the chip
@@ -100,41 +109,83 @@ if [ "$IMAGE" = "release" ] || [ "${IMAGE#release:}" != "$IMAGE" ]; then
     fi
     [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "not a release tag: '$TAG'"
     say "release $TAG"
+    [ -z "$BOOT" ] || die "BOOT is not for IMAGE=release: a release brings its own bootloader"
     REL="$TMP/release"
     mkdir -p "$REL"
-    for f in zdms16_py32_full.bin boot.bin zdms16_py32.img SHA256SUMS; do
-        curl -fsSL -o "$REL/$f" "$REPO_URL/releases/download/$TAG/$f" && continue
-        # From 2.2.8 the app uses the hidden flash (bootloader v3, docs/BOOTLOADER.md section 18):
-        # its part past 14 KB lies beyond the settings ring, so the release has no full image.
-        [ "$f" = zdms16_py32_full.bin ] &&
-            curl -fsSL -o "$REL/zdms16_py32.img" "$REPO_URL/releases/download/$TAG/zdms16_py32.img" &&
-            die "$TAG has no full image: its app uses the hidden flash (bootloader v3), which this script
-cannot write yet. Install IMAGE=release:v2.2.6 for now: that module keeps bootloader v2 and so
-stays on 2.2.6 until this script writes v3 (run it again then; the settings stay)."
-        die "could not download $f of $TAG"
+    get() { curl -fsSL -o "$REL/$1" "$REPO_URL/releases/download/$TAG/$1"; }
+    for f in SHA256SUMS boot.bin zdms16_py32.img; do
+        get "$f" || die "could not download $f of $TAG"
     done
     # Lists up to v2.1.11 name build/ paths: compare by file name. Every file must be listed.
     sed 's|  .*/|  |; s| \*.*/| *|' "$REL/SHA256SUMS" > "$REL/sums"
-    for f in zdms16_py32_full.bin boot.bin zdms16_py32.img; do
-        grep -qE "^[0-9a-f]{64}  \*?$f\$" "$REL/sums" || die "SHA256SUMS of $TAG does not list $f"
+    listed() { grep -qE "^[0-9a-f]{64}  \*?$1\$" "$REL/sums"; }
+    # A release whose app is over 14 KB (2.2.8 on) has no full image: the app's end goes into
+    # the hidden flash past the settings ring (docs/BOOTLOADER.md section 18), so its bootloader
+    # and app image are written apart. An older release: its full image, checked against the two.
+    FULL=""
+    if listed zdms16_py32_full.bin; then
+        FULL=1
+        get zdms16_py32_full.bin || die "could not download zdms16_py32_full.bin of $TAG"
+    fi
+    for f in boot.bin zdms16_py32.img; do
+        listed "$f" || die "SHA256SUMS of $TAG does not list $f"
     done
     (cd "$REL" && grep -E '  \*?(zdms16_py32_full\.bin|boot\.bin|zdms16_py32\.img)$' sums | sha256sum -c --quiet -) ||
         die "the files of $TAG do not match its SHA256SUMS"
-    # The full image is exactly boot.bin padded with 0xFF to 4 KB, then the app image.
-    python3 - "$REL" <<'PY' || die "the full image of $TAG is not its boot.bin + app image"
+    if [ -n "$FULL" ]; then
+        # The full image is exactly boot.bin padded with 0xFF to 4 KB, then the app image.
+        python3 - "$REL" <<'PY' || die "the full image of $TAG is not its boot.bin + app image"
 import sys
 d = sys.argv[1]
 full, boot, app = (open(f"{d}/{n}", "rb").read() for n in ("zdms16_py32_full.bin", "boot.bin", "zdms16_py32.img"))
 if len(boot) > 4096 or full != boot + b"\xff" * (4096 - len(boot)) + app:
     sys.exit(1)
 PY
-    IMAGE="$REL/zdms16_py32_full.bin"
-    say "SHA256SUMS of $TAG: full image, bootloader and app image OK"
+        IMAGE="$REL/zdms16_py32_full.bin"
+        say "SHA256SUMS of $TAG: full image, bootloader and app image OK"
+    else
+        IMAGE="$REL/zdms16_py32.img"
+        BOOT="$REL/boot.bin"
+        say "SHA256SUMS of $TAG: bootloader and app image OK"
+    fi
+fi
+if [ -z "$IMAGE" ]; then                           # this repo's build
+    IMAGE="$FW/build/zdms16_py32.img"
+    [ -f "$IMAGE" ] || [ ! -f "$FW/build/zdms16_py32_full.bin" ] || IMAGE="$FW/build/zdms16_py32_full.bin"
 fi
 [ -f "$IMAGE" ] || die "image not found: $IMAGE (make, or IMAGE=release)"
-python3 "$FW/tools/fwimage.py" full "$IMAGE" \
-    $([ -n "${ERASE_SETTINGS:-}" ] && echo --erase-settings || echo --keep-settings) ||
-    die "not a usable full image"
+SETTINGS_OPT=$([ -n "${ERASE_SETTINGS:-}" ] && echo --erase-settings || echo --keep-settings)
+# An app image has its header at 0xC0, a full image 4 KB further (after the boot sector).
+if [ "$(od -An -c -j 192 -N 4 "$IMAGE" 2>/dev/null | tr -d ' \n')" = "APDZ" ]; then
+    if [ -z "$BOOT" ]; then
+        BOOT="$(dirname "$IMAGE")/boot.bin"
+        [ -f "$BOOT" ] || BOOT="$FW/build-boot/boot.bin"
+    fi
+    [ -f "$BOOT" ] || die "an app image needs its bootloader: BOOT=<boot.bin> (not found: $BOOT)"
+    say "app image $IMAGE, bootloader $BOOT"
+    python3 "$FW/tools/fwimage.py" parts "$BOOT" "$IMAGE" "$TMP/low.bin" "$TMP/hidden.bin" $SETTINGS_OPT ||
+        die "not a usable bootloader and app image"
+    IMAGE="$TMP/low.bin"                           # the boot sector, then the image's bytes in the app area
+    [ ! -s "$TMP/hidden.bin" ] || HIDDEN="$TMP/hidden.bin"
+else
+    [ -z "$BOOT" ] || die "BOOT is for an app image: $IMAGE is not one (a full image has its own bootloader)"
+    python3 "$FW/tools/fwimage.py" full "$IMAGE" $SETTINGS_OPT || die "not a usable full image"
+fi
+if [ -n "$HIDDEN" ]; then
+    # pyOCD writes only where the pack says there is flash: the PY32F002Ax5's 32 KB there
+    # (make_opt_pack.sh; a pack made before this script wrote the hidden flash says 20 KB).
+    python3 - "$PACK" <<'PY' || die "the pack does not cover the hidden flash (it was made before this script wrote one): run tools/swd/make_opt_pack.sh again (docs/INSTALL-PROGRAMMER.md, Set up the PC), then this script"
+import sys, zipfile
+try:
+    with zipfile.ZipFile(sys.argv[1]) as z:
+        t = z.read("Puya.PY32F0xx_DFP.pdsc").decode("utf-8", "replace")
+    dev = t.index('<device Dname="PY32F002Ax5">')
+    block = t[dev:t.index("</device>", dev)]
+except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+    sys.exit(1)
+sys.exit(0 if 'name="Flash/PY32F0xx_32.FLM" start="0x08000000" size="0x00008000"' in block else 1)
+PY
+fi
 BOOT_CRC=$(python3 -c "import sys, zlib; print('0x%08X' % zlib.crc32(open(sys.argv[1], 'rb').read()[:4096]))" "$IMAGE")
 WRPR_ON=0xFFFE   # sector 0 protected (WRPR bit 0 = 0)
 
@@ -212,6 +263,20 @@ else
 fi
 
 # --- 4. image --------------------------------------------------------------------------
+if [ -n "$HIDDEN" ]; then
+    # The hidden flash first: Puya does not guarantee it (docs/BOOTLOADER.md section 18), and a
+    # chip that does not hold the image's end is refused here, with the bootloader and the app
+    # area not yet touched.
+    HSIZE=$(stat -c %s "$HIDDEN")
+    NO_HIDDEN="The bootloader and the app area were not touched. If the contact held, this chip's hidden flash does not work: IMAGE=release:v2.2.6 installs the last release that needs none"
+    say "writing the hidden flash ($HSIZE bytes at 0x08005000)"
+    zero_boot_word                                 # pyOCD resets after the write
+    py load --erase sector --format bin --base-address 0x08005000 "$HIDDEN" > "$TMP/hidden.log" 2>&1 ||
+        { cat "$TMP/hidden.log"; die "hidden flash write failed. $NO_HIDDEN"; }
+    py commander -c "savemem 0x08005000 $HSIZE $TMP/hidden_readback.bin" > /dev/null 2>&1 ||
+        die "read-back of the hidden flash failed. $NO_HIDDEN"
+    cmp -s "$HIDDEN" "$TMP/hidden_readback.bin" || die "the hidden flash reads back differently. $NO_HIDDEN"
+fi
 LOAD="$IMAGE"
 if [ "$(stat -c %s "$IMAGE")" -gt 16384 ] && [ -z "${ERASE_SETTINGS:-}" ]; then
     # The image reaches into sector 4, which pyOCD erases whole: read it first, write it back with
@@ -232,9 +297,14 @@ PY
 fi
 say "writing the firmware"
 zero_boot_word                                     # pyOCD resets after the write
-py load --format bin --base-address 0x08000000 "$LOAD" > "$TMP/load.log" 2>&1 || { cat "$TMP/load.log"; die "flash write failed"; }
-py commander -c "savemem 0x08000000 $(stat -c %s "$LOAD") $TMP/readback.bin" > /dev/null 2>&1 || die "read-back failed"
+# --erase sector (pyOCD's default, said here): only the sectors written are erased, so the
+# hidden part written above stays. It is read back once more with the rest.
+py load --erase sector --format bin --base-address 0x08000000 "$LOAD" > "$TMP/load.log" 2>&1 || { cat "$TMP/load.log"; die "flash write failed"; }
+py commander -c "savemem 0x08000000 $(stat -c %s "$LOAD") $TMP/readback.bin" \
+    ${HIDDEN:+-c "savemem 0x08005000 $HSIZE $TMP/hidden_readback2.bin"} > /dev/null 2>&1 || die "read-back failed"
 cmp -s "$LOAD" "$TMP/readback.bin" || die "read-back differs from the image"
+[ -z "$HIDDEN" ] || cmp -s "$HIDDEN" "$TMP/hidden_readback2.bin" ||
+    die "the hidden flash no longer holds the image's end after the write of the rest: run the script again"
 
 # --- 5. sector 0 write protection (WRP=1) -----------------------------------------------
 if [ -n "${WRP:-}" ]; then
@@ -256,4 +326,4 @@ PY
 fi
 reset_clean
 beep
-say "DONE: firmware written and checked; boot sector CRC $BOOT_CRC (DP 136)$([ -n "${WRP:-}" ] && echo ', sector 0 write-protected'). Lift the probe, close the module; in Zigbee2MQTT mcu_firmware shows 'Open Dimmer' (older converters: mcu_version '2.x.y own')."
+say "DONE: firmware written and checked$([ -n "$HIDDEN" ] && echo ' (hidden flash too)'); boot sector CRC $BOOT_CRC (DP 136)$([ -n "${WRP:-}" ] && echo ', sector 0 write-protected'). Lift the probe, close the module; in Zigbee2MQTT mcu_firmware shows 'Open Dimmer' (older converters: mcu_version '2.x.y own')."

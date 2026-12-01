@@ -384,7 +384,7 @@ device instead of a group recalls that device's own scene (group 0).
 - **Open Dimmer install**: two wires soldered once from the Zigbee module to the dimmer chip;
   the Zigbee firmware then installs Open Dimmer by itself at the next power-up
   ([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md)). Without the wires: an SWD programmer
-  ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)), for now only up to 2.2.6.
+  ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)).
 - **Open Dimmer updates** come with the Zigbee firmware, which carries the newest release. The
   dimmer chip is updated while its light is off: 70 s after it was switched off (or after the
   Zigbee firmware started, if it was off then). A light that stays on is updated after a day

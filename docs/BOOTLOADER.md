@@ -1982,10 +1982,15 @@ release has to move it and a downgrade finds it where it was.
 - More could go to the hidden flash (main() alone is 4.9 KB with LTO), but the app area is padded
   to 14 KB in the image and the ZTU carries the padding: that waits for a ZTU that stores the
   image without it.
-- There is no full image of a HIDDEN app (the ring sits between its parts): an SWD install
-  would write the bootloader and the app area and let the bootloader take the image from the
-  ZTU. `tools/swd/install.sh` cannot do that yet ([STATUS.md](STATUS.md#open-items)): it installs
-  2.2.6, the last release with a full image.
+- There is no full image of a HIDDEN app (the ring sits between its parts). `tools/swd/install.sh`
+  takes the bootloader and the app image apart (`fwimage.py parts`) and writes the image's end
+  into the hidden flash first, read back before anything else is touched: a chip that does not
+  hold it keeps its bootloader and app. Then the boot sector and the app area in one write,
+  with sector 4 read first and written back so that the ring stays. pyOCD writes only where its
+  pack says there is flash: `tools/swd/make_opt_pack.sh` gives the PY32F002Ax5 32 KB with the
+  pack's own 32 KB algorithm (the code of the 20 KB one; only the size differs). Run on a
+  module on 2026-12-01 (a re-flash of one that ran Open Dimmer); on a stock module not yet
+  ([STATUS.md](STATUS.md#open-items)).
 
 ### ZTU
 
