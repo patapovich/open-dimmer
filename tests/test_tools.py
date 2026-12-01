@@ -2284,6 +2284,75 @@ class CheckApp(unittest.TestCase):
         self.assertEqual(ca.check_order(early), ["main() calls r3 before it starts the watchdog"])
 
 
+class IssueForms(unittest.TestCase):
+    """.github/ISSUE_TEMPLATE/*.yml. GitHub opens a blank issue for a form it cannot parse, and
+    says so nowhere: a value written without quotes that holds ": " did that to the board
+    report form."""
+    DIR = os.path.join(REPO, ".github", "ISSUE_TEMPLATE")
+
+    def forms(self):
+        return sorted(name for name in os.listdir(self.DIR)
+                      if name.endswith(".yml") and name != "config.yml")
+
+    def plain_values(self, text):
+        """(line number, value) of every value written without quotes, outside the | and >
+        blocks (their lines are text as written)."""
+        block = None                                  # indent of the key that opened a block
+        for number, line in enumerate(text.splitlines(), 1):
+            indent = len(line) - len(line.lstrip())
+            if block is not None and (not line.strip() or indent > block):
+                continue
+            block = None
+            if re.search(r":\s[|>][+-]?\s*$", line):
+                block = indent
+                continue
+            m = re.match(r"\s*(?:- )?[A-Za-z_]+:(?:\s+(.*))?$", line) or \
+                re.match(r"\s*- (.*)$", line)
+            if m and m[1] and m[1][0] not in "\"'[{":
+                yield number, m[1]
+
+    def broken(self, text):
+        return [number for number, value in self.plain_values(text)
+                if ": " in value or " #" in value or value.endswith(":")]
+
+    def test_the_check_sees_the_ways_a_plain_value_breaks(self):
+        self.assertEqual(self.broken("a: one (how: two)\nb: 'one (how: two)'\n"), [1])
+        self.assertEqual(self.broken("a: |\n  one: two # three\nb: one # two\n"), [3])
+        self.assertEqual(
+            self.broken("options:\n  - one\n  - two (three: four)\n  - \"two (three: four)\"\n"), [3])
+
+    def test_no_plain_value_ends_early(self):
+        self.assertEqual(self.forms(), ["board_report.yml", "bug_report.yml"])
+        for name in self.forms():
+            with open(os.path.join(self.DIR, name), encoding="utf-8") as f:
+                self.assertEqual(self.broken(f.read()), [], name)
+
+    def test_the_forms_are_what_github_takes(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("no PyYAML here")
+        for name in self.forms():
+            with open(os.path.join(self.DIR, name), encoding="utf-8") as f:
+                form = yaml.safe_load(f)
+            self.assertTrue(all(isinstance(form[key], str) for key in ("name", "description")), name)
+            fields = [item for item in form["body"] if item["type"] != "markdown"]
+            self.assertTrue(fields, name)
+            for item in form["body"]:
+                self.assertIn(item["type"], ("markdown", "input", "textarea", "dropdown", "checkboxes"))
+                for key, value in item["attributes"].items():
+                    if key != "options":
+                        self.assertIsInstance(value, (str, bool), f"{name} {item.get('id')} {key}")
+            for unique in ([item["id"] for item in fields],
+                           [item["attributes"]["label"] for item in fields]):
+                self.assertEqual(len(unique), len(set(unique)), name)
+            for item in fields:
+                if item["type"] == "dropdown":
+                    options = item["attributes"]["options"]
+                    self.assertTrue(options and all(isinstance(o, str) for o in options), name)
+                    self.assertEqual(len(options), len(set(options)), name)
+
+
 class Changelog(unittest.TestCase):
     def load(self):
         return load("changelog", os.path.join(TOOLS, "changelog.py"))
