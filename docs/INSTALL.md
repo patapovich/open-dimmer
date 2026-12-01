@@ -7,8 +7,8 @@ manufacturer name that picks the guide.
 |---|---|---|
 | **AVATTO ZDMS16-2** | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | **[INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md)**: over the air, then two wires soldered once |
 | **Tuya TS110E 2-gang** | `_TZ3210_3mpwqzuu` | **[INSTALL-TS110E.md](INSTALL-TS110E.md)**: over the air, nothing to open |
-| Another TS110E | another `_TZ3210_…` name | [INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md): experimental, checks to do first |
 | AVATTO ZDMS16-1, or a ZDMS16-2 under another name | `_TZE204_nqqylykc`, `_TZE204_fjms2pi9` and others | [INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md): untested, most likely the same board; reports wanted |
+| Another TS110E | another `_TZ3210_…` name | [INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md): experimental, checks to do first |
 
 - **ZDMS16-2 with an SWD programmer** instead of the two wires:
   [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md).
