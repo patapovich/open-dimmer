@@ -146,7 +146,7 @@ Never flash a `SIM=1` build to a module that goes back on the mains.
   reinstalls the version the Zigbee firmware carries, if it fits: the bootloader v2 written here
   cannot take 2.2.8 or later (too large for v2), so such a module is repaired with this script.
 - More pictures: [PY32 pinout and CN2](img/dms16-pinout-elektroda.png) (it shows the WiFi model;
-  the PY32 side is the same).
+  the PY32 side is the same). Photos of the board and its pins: [HARDWARE.md](HARDWARE.md).
 - Picture credits: the board and pinout pictures are by divadiow
   ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html)), not
   covered by this repository's license.

@@ -194,7 +194,7 @@ period.
 | `tools/` | image and release tools; `swd/` SWD programmer install; `ha/` Zigbee2MQTT / Home Assistant helpers |
 | `tools/sniffer/` | Zigbee channel sniffer (ADALM-Pluto + GNU Radio, hourly pcaps) and its MAC-level analysis ([README](../tools/sniffer/README.md)) |
 | `tools/sws/` | reading a Telink Zigbee module's flash over SWS with a Raspberry Pi Debugprobe ([README](../tools/sws/README.md)) |
-| `docs/` | [INSTALL.md](INSTALL.md), [UPDATING.md](UPDATING.md), [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md), [BOOTLOADER.md](BOOTLOADER.md) (design record), [stock-firmware-analysis.md](stock-firmware-analysis.md), [ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md) |
+| `docs/` | [INSTALL.md](INSTALL.md), [UPDATING.md](UPDATING.md), [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md), [HARDWARE.md](HARDWARE.md) (the board and its pins), [BOOTLOADER.md](BOOTLOADER.md) (design record), [stock-firmware-analysis.md](stock-firmware-analysis.md), [ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md) |
 
 ### Flash layout
 

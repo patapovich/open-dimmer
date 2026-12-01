@@ -130,7 +130,7 @@ of Open Dimmer.
 
 - The install is the same: two wires from the Zigbee module's D3 and D7 to the CN2 pads
   ([install guide, step 2](INSTALL.md#2-solder-two-wires)). Open the module and compare it with
-  the [ZDMS16-2 photos](variant-tze204-o9gyszw2.md) first: the CN2 pads, the PY32F002A marking,
+  the [ZDMS16-2 photos](HARDWARE.md#the-board) first: the CN2 pads, the PY32F002A marking,
   and the empty Q2 pads.
 - The install checks the dimmer chip's identity (PY32F002A) and stops for any other chip.
 - It **erases the factory dimming firmware** for good. A read-protected factory chip cannot be

@@ -188,6 +188,7 @@ mv ota_index.json.new ota_index.json
   resetting the module first.
 - More pictures: [the wires from the front](img/two-wires-angle.jpg),
   [the board from below](img/board-bottom.jpg), [dimmer chip pinout and CN2](img/dms16-pinout-elektroda.png).
+  The board, its pins and what differs between the three names: [HARDWARE.md](HARDWARE.md).
 - Picture credits: the board and pinout pictures are by divadiow
   ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html), not
   covered by this repository's license); the ZTU drawing is from the fork's

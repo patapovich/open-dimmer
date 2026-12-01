@@ -11,8 +11,8 @@ This page is a dated log: later entries correct earlier ones. In short:
 - **No MCU update over the UART.** The factory PY32 firmware (Zigbee 1.0.7, WiFi 1.0.3) answers
   the version query 0x0B and ignores the update notice 0x0C.
 - **Read protection.** The Zigbee units checked here are read-protected (RDP level 1), so their
-  firmware cannot be dumped; the WiFi dump is the reference. (A `_TZE204_o9gyszw2` unit was not:
-  [variant-tze204-o9gyszw2.md](variant-tze204-o9gyszw2.md).)
+  firmware cannot be dumped; the WiFi dump is the reference. (A `_TZE204_o9gyszw2` unit was not: the
+  [last section](#a-factory-py32-without-read-protection-_tze204_o9gyszw2-2026-11-22).)
 - **SWD.** The factory firmware turns the SWD pins into outputs about 1.5 s after power-up: a
   probe attaches within that window (or with BOOT0 high), not under reset.
 - **Pins.** PA4 zero cross, PA0 / PA1 gate drive, PB1 / PB2 wall switches S1 / S2, PA6 module
@@ -284,3 +284,25 @@ frame in flight, and at most 23 bytes for frames less than 2 ms apart (a reply c
 Frames over 29 bytes (the 38 / 86-byte 0xA1 answers) go only as the direct reply to an 0xA1
 request, which a stock MCU never sends. Phase 3's own frames are 9 bytes (0xA3) and 20 bytes
 (0xA0 v2).
+
+## A factory PY32 without read protection (`_TZE204_o9gyszw2`, 2026-11-22)
+A ZDMS16-2 that reports `_TZE204_o9gyszw2` has the same board ([HARDWARE.md](HARDWARE.md)), the
+factory MCU firmware 1.0.13 and a PY32 at RDP level 0, unlike the `jtbgusdc` units above (RDP 1,
+user option byte 0xF0):
+- `FLASH_OPTR` = 0x0000BEAA. The user option byte 0xBE leaves the brown-out reset off and NRST a
+  reset pin (on the `jtbgusdc` units NRST is a GPIO). Open Dimmer writes 0xF9: brown-out reset on,
+  NRST a GPIO; no NRST wire is used, so the change does nothing on this board.
+- The factory firmware can be read over SWD (CN2) before anything is written. It takes the SWD
+  pins about 1.5 s after power-up, as on the other units; the fork's SWD master attached about
+  220 ms after power-up.
+- Same Tuya MCU SDK base as the WiFi dump (DMS16-W1 1.0.3), as a real 2-channel build. It has no
+  MCU OTA commands (0x0C–0x0E) either: 1.0.13 cannot be updated over Zigbee.
+- The system ROM's CRC differs from the `jtbgusdc` chips' (0x62889B8E vs 0xA52232EA) with the
+  same debug port, CPUID and IDCODE; the install and the bootloader write worked on it.
+- The install: the fork's builds from the 2.2.8 release (2026-11-24) on take this chip too. An
+  RDP 0 factory MCU gets its pages erased (instead of the mass erase that lifting RDP 1 does),
+  then Open Dimmer's option bytes and the bootloader. On the tested unit that took 15.5 s, then
+  the bootloader fetched the app over the UART. Earlier builds took read-protected factory MCUs
+  only and refused this one (`wrong class`).
+- The level can be read without changing anything: the read-only `survey_full` job of the fork's
+  SWD master (wires D3 → CN2 SWC, D7 → CN2 SWD), or an SWD probe on CN2.

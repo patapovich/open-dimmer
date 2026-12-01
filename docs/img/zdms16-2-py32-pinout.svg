@@ -44,7 +44,7 @@
   <text x="56" y="752" font-size="15" fill="#222">1 SWD (PA13)   2 SWC (PA14)   3 GND   4 VCC</text>
   <text x="56" y="778" font-size="14" fill="#555">Pad 1 is the square one. SWD master wires (docs/INSTALL.md):</text>
   <text x="56" y="800" font-size="14" fill="#555">ZTU D3 → CN2 SWC, ZTU D7 → CN2 SWD.</text>
-  <text x="56" y="826" font-size="14" fill="#555">Factory MCU: read-protected (RDP 1) on the units checked so far.</text>
+  <text x="56" y="826" font-size="14" fill="#555">Factory MCU: RDP 1 (read-protected) on jtbgusdc, RDP 0 on o9gyszw2.</text>
 
   <rect x="620" y="700" width="540" height="140" rx="8" fill="#f4f4f4" stroke="#ccc"/>
   <text x="636" y="726" font-size="17" font-weight="bold" fill="#111">Riser header (ZTU riser WF1 → main board)</text>

@@ -48,8 +48,8 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 | **AVATTO ZDMS16-2** | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | Zigbee firmware over the air, then two wires soldered once | **Tested** |
 | **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | One update over the air. **No soldering**, the module stays closed | **Tested** on five units, new in 1.2.0 |
 
-Tested at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The
-`_TZE204_o9gyszw2` variant: [docs/variant-tze204-o9gyszw2.md](docs/variant-tze204-o9gyszw2.md).
+Tested at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The ZDMS16-2 board,
+its pins and what differs between its three names: [docs/HARDWARE.md](docs/HARDWARE.md).
 
 **Untested** (most likely the same board, but no unit has been converted). Zigbee2MQTT offers
 them the update by itself: read [docs/other-boards.md](docs/other-boards.md) first.
