@@ -33,16 +33,20 @@ is no way back to the old layout over the air.
 
 ### Flash size check
 
-The new layout needs a Zigbee module with 1 MB of flash. Every ZDMS16-2 seen so far has one. To
-check, read attribute `65365` of `genBasic`, endpoint 1: in the device's **Dev console** in
-Zigbee2MQTT, or publish `{"read":{"cluster":"genBasic","attributes":[65365]}}` to
-`zigbee2mqtt/<device name>/set` and look for `Read result of 'genBasic'` in Zigbee2MQTT's log.
-The third byte must be `20` (1 MB), as in `[1,0,20,...]`. With `19` (512 KB) do not update, and
-please [open an issue](https://github.com/patapovich/open-dimmer/issues).
+The new layout needs a Zigbee module with 1 MB of flash. Every ZDMS16-2 seen so far has one. On
+a 512 KB module the new firmware would stop at its first start, and only a wired flash would
+bring the module back.
 
-The attribute came with build `1.1.3-d903f5ea`. On an older build the read fails and there is
-no check: the update then rests on what has been seen so far, a 1 MB Zigbee module in every
-ZDMS16-2.
+With the new `switch_custom.js` (step 1 below) the device's page in Zigbee2MQTT shows **Flash
+size** among its last fields; in Home Assistant it is a diagnostic sensor. It must say `1 MB`.
+With `512 KB: do not update to 1.2.0` do not update, and please
+[open an issue](https://github.com/patapovich/open-dimmer/issues). Zigbee2MQTT reads the size
+when it starts, and the field's refresh button reads it again. The field goes away once the
+update is done.
+
+The module tells its flash size from build `1.1.3-d903f5ea`. On an older build the field stays
+empty and there is no check: the update then rests on what has been seen so far, a 1 MB Zigbee
+module in every ZDMS16-2.
 
 ### The two updates
 
