@@ -46,13 +46,13 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 | Dimmer | Tuya names | Install | Status |
 |---|---|---|---|
 | **AVATTO ZDMS16-2** | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | Zigbee firmware over the air, then two wires soldered once | **Tested** |
-| **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | One update over the air. **No soldering**, the module stays closed | **Tested** on a few units, new in 1.2.0 |
+| **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | One update over the air. **No soldering**, the module stays closed | **Tested** on five units, new in 1.2.0 |
 
 Tested at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The
 `_TZE204_o9gyszw2` variant: [docs/variant-tze204-o9gyszw2.md](docs/variant-tze204-o9gyszw2.md).
 
-**Untested** (most likely the same board; the update is offered with a warning):
-[docs/other-boards.md](docs/other-boards.md)
+**Untested** (most likely the same board, but no unit has been converted). Zigbee2MQTT offers
+them the update by itself: read [docs/other-boards.md](docs/other-boards.md) first.
 
 - AVATTO ZDMS16-1, one channel: `_TZE284_nqqylykc`, `_TZE204_nqqylykc`, `_TZE204_5cuocqty`,
   `_TZE204_huu3td85`, `_TZE284_huu3td85`, `_TZE204_2cyb66xl`
@@ -90,8 +90,8 @@ Compared on the ZDMS16-2:
 You need **Zigbee2MQTT** with the dimmer paired.
 
 - **Tuya TS110E:** over the air, nothing to open: **[docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)**
-- **AVATTO ZDMS16-2:** over the air, then two wires soldered once (or an SWD programmer):
-  **[docs/INSTALL.md](docs/INSTALL.md)**
+- **AVATTO ZDMS16-2:** over the air, then two wires soldered once:
+  **[docs/INSTALL.md](docs/INSTALL.md)**. Later updates: [docs/UPDATING.md](docs/UPDATING.md)
 - **Experimental TS110E names:** [docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)
 - **Untested AVATTO names:** [docs/other-boards.md](docs/other-boards.md)
 
@@ -118,8 +118,10 @@ Project state: [docs/STATUS.md](docs/STATUS.md).
 
 ## Support
 
-- **Bugs and test reports:** [open an issue](https://github.com/patapovich/open-dimmer/issues).
-  Add the dimmer's model, `mcu_version`, `mcu_build` and the Zigbee firmware build (`1.2.0-…`).
+- **Bugs:** the [bug report form](https://github.com/patapovich/open-dimmer/issues/new?template=bug_report.yml) asks for what is needed (the dimmer,
+  the Zigbee firmware build `1.2.0-…` and, on a ZDMS16, `mcu_version` and `mcu_build`).
+- **An untested or experimental board:** the [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml). Worked
+  or not, both help.
 - **Chat:** the [tuya-zigbee-switch Discord](https://discord.gg/4HAg2Fr565).
 
 ## Development

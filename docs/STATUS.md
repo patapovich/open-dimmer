@@ -56,7 +56,10 @@ dimmer chip without the wires.
   to v3, and the stock conversion on one bench module whose stock firmware had been written back
   by wire (the key of a live stock pairing carried over has only been seen on builds before
   1.2.0). Details: the fork's
-  [updating.md](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#avatto-zdms16-2-two-updates-to-120).
+  [updating.md](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#avatto-zdms16-2-two-updates-to-120);
+- the Tuya TS110E `_TZ3210_3mpwqzuu` (no Open Dimmer in it, the Zigbee firmware alone): five
+  modules converted over the air from the stock firmware and now on 1.2.0, four of them in daily
+  use with LED lamps and push buttons.
 
 Not yet tested: see [Open items](#open-items).
 
@@ -71,7 +74,7 @@ What the fork's 1.2.0 builds bring. The full list: the fork's
   settings. A one-way move with two updates in a row from an earlier build (a transition build,
   then the normal builds), for Zigbee modules with 1 MB of flash only (every ZDMS16-2 seen so
   far). A conversion from the stock firmware stays one update. Instructions:
-  [INSTALL.md](INSTALL.md#1-mb-flash-layout).
+  [UPDATING.md](UPDATING.md#two-updates-to-120).
 - Fixes from field reports: the network frame counter is never lowered at start-up; a module
   whose own network commands went out unsecured repairs itself (new diagnostic
   `nwk_command_security`); the module restarts after it has left a network; the dimmer chip is
@@ -191,7 +194,7 @@ period.
 | `tools/` | image and release tools; `swd/` SWD programmer install; `ha/` Zigbee2MQTT / Home Assistant helpers |
 | `tools/sniffer/` | Zigbee channel sniffer (ADALM-Pluto + GNU Radio, hourly pcaps) and its MAC-level analysis ([README](../tools/sniffer/README.md)) |
 | `tools/sws/` | reading a Telink Zigbee module's flash over SWS with a Raspberry Pi Debugprobe ([README](../tools/sws/README.md)) |
-| `docs/` | [INSTALL.md](INSTALL.md), [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md), [BOOTLOADER.md](BOOTLOADER.md) (design record), [stock-firmware-analysis.md](stock-firmware-analysis.md), [ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md) |
+| `docs/` | [INSTALL.md](INSTALL.md), [UPDATING.md](UPDATING.md), [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md), [BOOTLOADER.md](BOOTLOADER.md) (design record), [stock-firmware-analysis.md](stock-firmware-analysis.md), [ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md) |
 
 ### Flash layout
 
@@ -242,23 +245,18 @@ Before deploying a changed Zigbee2MQTT converter:
 
 ## Open items
 
+What is still open. What was fixed is in the [changelog](../CHANGELOG.md) and the Zigbee firmware's
+[changelog](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/changelog_home_dimmer.md).
+
 | # | Item | State |
 |---|---|---|
-| 1 | 60 Hz mains | untested on hardware; the `_TZE204_jtbgusdc` variant runs Open Dimmer at 50 Hz, the `_TZE204_o9gyszw2` one took the install |
+| 1 | 60 Hz mains | untested on hardware: everything so far ran at 230 V / 50 Hz |
 | 2 | SWD programmer path: `install.sh`'s option reload on a stock module | never run (the steps by hand have) |
 | 3 | Watchdog and fault light restore | host tests only |
 | 4 | Long trial: read the health DPs 131, 132, 133 and 135 now and then | ongoing |
 | 5 | Fade and hold defaults | settle after more use |
 | 6 | Zero-cross delay measurement ([ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md)) | optional |
-| 8 | Predictive first hold direction: learnt per quarter of the range from quick reversals | done (2.2.5), tested on hardware |
-| 9 | Zigbee firmware: hold reports after the module's wall-switch OnLevel write were held back about 2 s | fixed in the Zigbee firmware (a hold gesture ends the holdoff), tested on hardware |
-| 10 | Zigbee firmware: right after a restart it reported the light off before it knew the dimmer chip's state | fixed in the Zigbee firmware (reports wait until every dimmer knows its state), tested on hardware |
-| 11 | Download counts: hubs fetched the OTA images as raw files, which GitHub does not count | done: each build's OTA images are release assets of the fork and the OTA index points to them (download counts per asset) |
-| 12 | Zigbee firmware: an Open Dimmer update made the light go off and on (the bootloader keeps it dark while it writes) | fixed in the Zigbee firmware: updates wait for the light to be off (a minute after the off, a day at most), tested on hardware |
-| 13 | A wall switch, the module button or the auto-off used within a second of a transition time from the network took that time (the light went off or came on over e.g. 45 s) | fixed in 2.2.7 |
-| 14 | A hold from dark let go during a start boost longer than 0.4 s left the light at full | fixed in 2.2.7 |
-| 15 | Zigbee firmware: the update wait did not run for a light that was off when the module started, a transition to off could outlast it, and an offer could go to a chip in its bootloader | fixed in the Zigbee firmware (70 s after the off or the module's start, offers only to a running app), tested on hardware |
-| 16 | Zigbee firmware: a level command during a wall switch hold held the hold's level back for 3 s; Stop did not stop a transition and Move / Step started from its end; an auto-off countdown was lost when the dimmer chip restarted | fixed in the Zigbee firmware; the hold and Stop / Move / Step tested on hardware, the countdown in the simulator only |
-| 17 | Zigbee firmware, two-wire install: `abort` or a second `install` after the read protection was removed dropped the install; a second power cut after one during the option bytes could end it; a taken-up install wrote the bootloader without identifying the chip | fixed in the Zigbee firmware (simulator tests: the usual install paths send the same SWD traffic as before); bench tests of the changed paths on a spare module open |
-| 18 | SWD programmer script: cannot write a release that uses the hidden flash (2.2.8 on); installs 2.2.6, whose bootloader v2 keeps the module there | open |
-| 19 | Untested boards ([other-boards.md](other-boards.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no unit converted; first: photos of a ZDMS16-1 (MCU marking, CN2, Q2), then the conversion with the factory dimming firmware, then Open Dimmer |
+| 7 | Zigbee firmware, two-wire install: the fixed paths of `abort`, a second `install` after the read protection was removed, and a second power cut during the option bytes | simulator tests only; bench tests on a spare module open |
+| 8 | SWD programmer script: cannot write a release that uses the hidden flash (2.2.8 on); installs 2.2.6, whose bootloader v2 keeps the module there | open |
+| 9 | Untested boards ([other-boards.md](other-boards.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no unit converted; first: photos of a ZDMS16-1 (MCU marking, CN2, Q2), then the conversion with the factory dimming firmware, then Open Dimmer |
+| 10 | Experimental TS110E names ([INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md)): three two-channel look-alikes, three one-channel names and the two klt names, offered by the opt-in index only | open: no unit converted or opened |

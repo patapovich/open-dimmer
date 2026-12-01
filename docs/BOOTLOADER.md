@@ -1,9 +1,11 @@
 # Bootloader: design record
 
 > A design record, kept as written in November 2026: plans, reviews and bench logs of their
-> day ("v2" is the bootloader every module runs now; the "v1" of 2.1.x is gone). The current
-> state, the datapoints and the open items are in [STATUS.md](STATUS.md); installing is in
-> [INSTALL.md](INSTALL.md).
+> day. **The current bootloader is v3** (Open Dimmer 2.2.8; 3 628 of 4 096 bytes), described in
+> [section 18](#18-the-hidden-flash-bootloader-v3). Sections 1 to 17 are the design of v2, which
+> v3 extends: where they say "today", 12 KB, 14 KB or v2, section 18 and
+> [STATUS.md](STATUS.md) give today's values (the "v1" of 2.1.x is gone). The current state, the
+> datapoints and the open items are in STATUS.md; installing is in [INSTALL.md](INSTALL.md).
 
 Status: design, 2026-11-18, revised the same day after an adversarial review of this design
 (three reviewers), again after two factory-firmware compatibility reviews (section 15), and
@@ -1980,8 +1982,9 @@ release has to move it and a downgrade finds it where it was.
   to 14 KB in the image and the ZTU carries the padding: that waits for a ZTU that stores the
   image without it.
 - There is no full image of a HIDDEN app (the ring sits between its parts): an SWD install
-  writes the bootloader and the app area and lets the bootloader take the image from the ZTU, or
-  uses `tools/swd/install_hidden.sh`.
+  would write the bootloader and the app area and let the bootloader take the image from the
+  ZTU. `tools/swd/install.sh` cannot do that yet ([STATUS.md](STATUS.md#open-items)): it installs
+  2.2.6, the last release with a full image.
 
 ### ZTU
 
@@ -1989,7 +1992,8 @@ release has to move it and a downgrade finds it where it was.
 - It carries bootloader v3 for the SWD job `update_bootloader`, which only runs when asked.
 - The SWD installer (`install`) writes an image over 14 KB with `IMAGE_ADDR` and, like the
   bootloader, tests the hidden pages first; a chip that fails is not installed.
-- The ZTU OTA file carries the MCU image: its margin to the 0x34000 limit bounds the image.
+- The ZTU OTA file carries the MCU image: its margin to the ZTU's own OTA slot bounds the image
+  (0x34000 when this was written; 0x37000 usable from Zigbee firmware 1.2.0, STATUS.md).
 
 ### Who gets it
 

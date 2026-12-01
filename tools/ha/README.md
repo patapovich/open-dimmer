@@ -108,6 +108,7 @@ All optional:
 | `OTA_DELAY_MS` | `deploy_ota.sh` | Z2M's block response delay while the series runs, 50..250 ms | `50` |
 | `IMAGE` | `deploy_ota.sh` | a local OTA file (.zigbee) instead of the newest `home-dimmer_build` image | unset |
 | `STOCK` | `deploy_ota.sh` | `1` converts modules that run the Tuya stock Zigbee firmware | `0` |
+| `ALLOW_UNTESTED` | `deploy_ota.sh` | with `STOCK=1`: `1` also converts a ZDMS16-2 name that the fork's device list marks untested ([other-boards.md](../../docs/other-boards.md)) | `0` |
 | `HA_WS` | `deploy_ota.sh` | websocket client for the registry lookup | `ha_ws.py` here |
 | `OTA_STALL_S` | series | no new progress line for this long (s) = `STALLED` | `300` |
 | `OTA_CAP_S` | series | longest download of one module (s) = `TIMEOUT` | `2700` |

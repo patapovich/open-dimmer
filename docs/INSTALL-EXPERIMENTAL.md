@@ -68,8 +68,15 @@ Read-only checks in Zigbee2MQTT. If one fails, stop.
    It holds everything the default index has, plus these names. The default index never offers
    them anything.
 2. **Converter, restart, update, wait, interview:** as for the tested board, steps 2 to 8 of
-   [INSTALL-TS110E.md](INSTALL-TS110E.md#1-ota-index-and-converter). The power-cut caution there
-   holds here too.
+   [INSTALL-TS110E.md](INSTALL-TS110E.md#1-ota-index-and-converter), with three differences:
+   - the model to wait for in step 6 is the one in the table above;
+   - a one-channel name shows one light, not two;
+   - on the klt names `switch_type` starts as `momentary` (choose `toggle` or `state` for a
+     rocker switch).
+
+   The power-cut caution there holds here too.
+3. **Report** what you found, worked or not: the
+   [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml).
 
 ## If something is off
 

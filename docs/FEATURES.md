@@ -16,7 +16,7 @@ The **Needs** column says what a feature needs:
 |---|---|
 | Zigbee firmware | the fork's Zigbee firmware; works with the factory dimmer chip too |
 | Open Dimmer | Open Dimmer on the dimmer chip, 2.2.6 or later; what came with 2.2.7 is marked in the text |
-| 2.2.8 | Open Dimmer 2.2.8 or later. A module whose dimmer chip still has bootloader v2 keeps the Open Dimmer version it has until it gets v3 ([INSTALL.md, Updates](INSTALL.md#updates)) |
+| 2.2.8 | Open Dimmer 2.2.8 or later. A module whose dimmer chip still has bootloader v2 keeps the Open Dimmer version it has until it gets v3 ([UPDATING.md](UPDATING.md#bootloader-v3-for-228)) |
 
 Zigbee2MQTT shows the Open Dimmer settings once it has identified the dimmer chip as Open Dimmer
 (`mcu_firmware`); the device option `open_dimmer_settings` changes that ([Device
@@ -90,7 +90,10 @@ options](#zigbee2mqtt-device-options)).
 
 The **TS110E** column is the Tuya TS110E 2-gang dimmer (`_TZ3210_3mpwqzuu`): it keeps its
 factory dimmer chip, and the Zigbee firmware does all of this itself, so nothing there needs
-Open Dimmer. Its defaults and where it differs:
+Open Dimmer. Where it differs from the tables below: `fade_on_time`, `fade_off_time` and
+`hold_time` go up to 60 s, `hold_time` is the time over `min_level`..`max_level`, and it has
+`mcu_ramp` (the factory dimmer chip's own ramp), `start_boost_level` and `start_boost_fade`. Its
+defaults and the rest:
 [the TS110E page](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/ts110e.md).
 The rest of this page describes the ZDMS16-2.
 
@@ -171,7 +174,10 @@ higher up, none once the conduction is a tenth of the half cycle above the minim
 while it rises or right after it came on. The level shown does not change. The value is in steps
 of the output scale (63 is about a quarter of it). To set it: dim down from bright to the
 minimum and compare with the minimum switched on from dark; change the compensation step by step
-(a higher value: darker after a dim-down) until the two look the same.
+(a higher value: darker after a dim-down) until the two look the same. Keep it as small as
+does the job: with more than the lamp needs, the same level is visibly darker coming down than
+going up, and the dim end jumps when the level changes direction. A lamp that will not come on
+at a low level needs `start_boost`, not this.
 
 **Start boost**: for LED drivers that need a kick to start. Also before a hold from dark. A
 transition time stays as it is. A hold from dark let go during the boost leaves the light at its
@@ -339,7 +345,8 @@ device instead of a group recalls that device's own scene (group 0).
   brown-out follow the power-on settings.
 - After a restart of the module, it reports the channels only once they know their state, so a
   hub never sees a false off.
-- The mains may be 40..70 Hz; the times follow the measured half period.
+- The zero-cross tracker accepts 40..70 Hz and the times follow the measured half period.
+  Only 50 Hz has been tested on hardware.
 
 ## Auto-off and identify
 
@@ -377,21 +384,22 @@ device instead of a group recalls that device's own scene (group 0).
 - **Open Dimmer install**: two wires soldered once from the Zigbee module to the dimmer chip;
   the Zigbee firmware then installs Open Dimmer by itself at the next power-up
   ([INSTALL.md](INSTALL.md)). Without the wires: an SWD programmer
-  ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)).
+  ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)), for now only up to 2.2.6.
 - **Open Dimmer updates** come with the Zigbee firmware, which carries the newest release. The
   dimmer chip is updated while its light is off: 70 s after it was switched off (or after the
   Zigbee firmware started, if it was off then). A light that stays on is updated after a day
-  anyway. The update takes a few seconds and keeps the light dark, then the light is as it was.
+  anyway. The update takes a few seconds and keeps the light dark, then the light is as it was
+  ([UPDATING.md](UPDATING.md)).
 - **A failed update repairs itself**: an update cut short (a power cut) is fetched again. A
   version that fails to start three times in a row opens rescue windows in which another image
   the Zigbee firmware carries is installed, an older one too; the same image is not written
   again. A dimmer chip that still has bootloader v2 cannot take 2.2.8 this way (too large for
   v2), nor by the button rescue: give it v3 first.
 - **Bootloader v3**: 2.2.8 and later need it; a module that has v2 gets it over the two wires
-  from Zigbee2MQTT ([INSTALL.md, Updates](INSTALL.md#updates)).
+  from Zigbee2MQTT ([UPDATING.md](UPDATING.md#bootloader-v3-for-228)).
 - **Button rescue**: hold the module button while the power comes, and the version the Zigbee
   firmware carries is installed if it differs from the one on the chip; with nothing to install
-  the light starts after ~30 s ([INSTALL.md, Updates](INSTALL.md#updates)).
+  the light starts after ~30 s ([INSTALL.md](INSTALL.md#button-rescue)).
 - **Link watchdog**: if the Zigbee firmware sends nothing for 30 minutes, the dimmer chip
   restarts and checks for a newer build: at most every ~4 hours, only after every channel has
   been off and no switch used for a minute. The light stays as it is.

@@ -1,63 +1,69 @@
-# Nollakohtailmaisimen viiveen mittaus (valinnainen)
+# Measuring the zero-cross detector's delay (optional)
 
-Mitattava asia: kuinka paljon PA4:n reuna (nollakohtailmaisin) myöhästyy verkkojännitteen todellisesta
-nollakohdasta. Se vaikuttaa vain aivan himmeimpään tasoon (johtoaika alkaa reunasta, ei todellisesta
-nollasta). Lamppu toimii nyt hyvin minimissä 6 %, joten mittaus on vain tiedoksi.
+What is measured: how far the edge on PA4 (the zero-cross detector) lags the true zero crossing
+of the mains. It matters only at the very dimmest level, because the conduction time is counted
+from the edge, not from the true zero. Dimming works without this measurement: it is for the
+record.
 
-## Turvallisuus
+## Safety
 
-- Levy ei ole erotettu verkosta. Mitään johtoa, probea, skooppia tai läppäriä ei kytketä levyyn
-  verkon ollessa päällä.
-- Mittaus tehdään kokonaan erotettuna: valotransistori katsoo moduulin LEDiä, ja verkon
-  vertailu tulee erillisestä muuntajasta. Kumpikaan ei kosketa levyä.
-- Valotransistori ei saa koskea levyyn eikä jännitteisiin osiin. Pidä se kotelon ulkopuolella
-  LEDin kohdalla, tai teippaa se muovikoteloon LED-reiän päälle.
+- The board is not isolated from the mains. No wire, probe, oscilloscope or computer is
+  connected to the board while the mains is on.
+- The measurement is fully isolated: a phototransistor watches the module's LED, and the mains
+  reference comes from a separate transformer. Neither touches the board.
+- The phototransistor must not touch the board or any live part. Keep it outside the case at
+  the LED, or tape it onto the plastic case over the LED hole.
 
-## Tarvikkeet
+## What you need
 
-- Pieni verkkomuuntaja, jossa on vaihtojännitelähtö (esim. 9–12 V AC -pistokemuuntaja). Ei
-  tasajännitteistä virtalähdettä.
-- Valotransistori (esim. BPW85 tai vastaava) ja 1 kΩ vastus, 3–5 V paristo tai skoopin oma
-  lähtö.
-- Kaksikanavainen skooppi. Maadoitettu skooppi on tässä sallittu, koska mikään ei kytkeydy
-  levyyn.
+- A small mains transformer with an AC output (e.g. a 9..12 V AC plug-in transformer), not a DC
+  power supply.
+- A phototransistor (e.g. a BPW85), a 1 kΩ resistor and 3..5 V from a battery or the
+  oscilloscope's own output.
+- A two-channel oscilloscope. An earthed one is fine here, because nothing is connected to the
+  board.
 
-## Firmis
+## Firmware
 
-LED seuraa PA4:ää vain diagnostiikkaversiossa (`make DIAG=1`). Sen oletusversio on 2.0.14.
-Diagnostiikkaversio kieltäytyy kaikista päivityksistä, joita ZTU sille tarjoaa, joten se pysyy
-moduulissa, vaikka ZTU:n mukana olisi uudempi MCU-versio. Flashaus SWD:llä verkko irti (probe
-kiinni vain jännitteettömänä), fw-kloonin hakemistossa:
+The LED follows PA4 only in the diagnostics build (`make DIAG=1`, version 2.0.14 by default).
+That build declines every update the Zigbee firmware offers, so it stays on the module whatever
+version the Zigbee firmware carries. Flash it over SWD with the mains disconnected (the probe
+goes on an unpowered board only), in the repository's directory:
 
 ```
 make DIAG=1 flash-all
 ```
 
-Zigbee2MQTT näyttää silloin kentässä `mcu_firmware` Open Dimmer ja kentässä `mcu_version`
-2.0.14. Diagnostiikkaversion tunnistaa DP:istä 110..123, jotka tulevat 10 sekunnin välein.
+If `flash-all` refuses the image for its size, write `build-diag/zdms16_py32_full.bin` with
+`tools/swd/install.sh` (`IMAGE=<file>`, see [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)).
 
-Paluu normaaliin versioon onnistuu vain SWD:llä: `make flash-all`. ZTU-päivitys ei auta, koska
-diagnostiikkaversio ei ota päivityksiä vastaan.
+Zigbee2MQTT then shows Open Dimmer as `mcu_firmware` and 2.0.14 as `mcu_version`. The
+diagnostics build also reports the datapoints 110..123 every 10 seconds.
 
-## Kytkentä
+**Back to a normal version:** the [button rescue](INSTALL.md#button-rescue) installs the release
+the Zigbee firmware carries. A Zigbee firmware update alone does not, because the diagnostics
+build takes no updates. `make flash-all` no longer does it either: from 2.2.8 a normal build has
+no full image.
 
-1. Muuntaja samaan pistorasiaan kuin moduuli. Skoopin kanava 1 muuntajan toisiolle.
-2. Valotransistori: kollektori vastuksen kautta +3…5 V:iin, emitteri maahan, skoopin kanava 2
-   kollektorille. Valo LEDistä vetää kanavan 2 alas.
-3. Triggaus kanavan 1 nousevasta nollaläpäisystä.
+## Wiring
 
-## Luenta
+1. Plug the transformer into the same socket as the module. Oscilloscope channel 1 on the
+   transformer's secondary.
+2. The phototransistor: collector through the resistor to +3..5 V, emitter to ground, channel 2
+   on the collector. Light from the LED pulls channel 2 low.
+3. Trigger on the rising zero crossing of channel 1.
 
-- Viive = aika kanavan 1 nollaläpäisystä kanavan 2 reunaan. Katso molemmat suunnat (nouseva ja
-  laskeva puolijakso), koska ilmaisin on epäsymmetrinen (PA4 korkea 10,08 ms, matala
-  10,02 ms).
-- Vähennä mittausketjun omat viiveet:
-  - muuntajan vaihesiirto tyhjäkäynnillä (yleensä alle 0,1–0,3 ms; tarkista vertaamalla kahta
-    eri muuntajaa, jos mahdollista);
-  - valotransistorin nousu- ja laskuaika (1 kΩ:lla noin 10–20 µs);
-  - MCU:n keskeytysviive: yleensä noin 1 µs, enintään noin 8 µs, jos UART-tavuja tulee samaan
-    aikaan (UART-keskeytys menee edelle, 3–4 µs kerrallaan), harvoin noin 10 µs
-    (diagnostiikkatilastojen kopiointi 10 sekunnin välein). Toista lukema muutaman kerran ja käytä
-    pienintä.
-- Kirjaa tulos tiedostoon `docs/stock-firmware-analysis.md`. Jos viive on suuri (yli noin
-  0,3 ms), johtoajan alkua voidaan aikaistaa firmiksessä vastaavasti.
+## Reading
+
+- The delay is the time from the zero crossing on channel 1 to the edge on channel 2. Look at
+  both directions (the rising and the falling half cycle): the detector is not quite symmetric
+  (PA4 high 10.07 ms, low 10.02 ms).
+- Subtract the delays of the measuring chain:
+  - the transformer's phase shift without a load (usually 0.1..0.3 ms or less; compare two
+    transformers if you can);
+  - the phototransistor's rise and fall time (about 10..20 µs with 1 kΩ);
+  - the MCU's interrupt latency: usually about 1 µs, up to about 8 µs when UART bytes arrive at
+    the same moment (the UART interrupt goes first, 3..4 µs at a time), rarely about 10 µs (the
+    copy of the diagnostics every 10 s). Repeat the reading a few times and take the smallest.
+- Write the result into [stock-firmware-analysis.md](stock-firmware-analysis.md). If the delay
+  is large (over about 0.3 ms), the firmware can start the conduction earlier by that much.

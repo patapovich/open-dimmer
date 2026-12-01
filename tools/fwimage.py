@@ -264,8 +264,8 @@ def check_full(full, erase_settings=False, lines=None, keep_settings=False):
         raise Refused(f"app: {p}")
     if h.size > BOOT_APP_MAX:
         raise Refused(f"app of {h.size} bytes: its last {h.size - BOOT_APP_MAX} go into the hidden flash "
-                      "past the settings ring, which no full image can hold; install it with "
-                      "tools/swd/install_hidden.sh (or the bootloader, over the UART)")
+                      "past the settings ring, which no full image can hold; the bootloader "
+                      "installs it over the UART (docs/INSTALL-PROGRAMMER.md)")
     if h.flags & FLAG_MEASURE:
         lines.append("MEASUREMENT build: outputs off, takes no update (back over SWD)")
     if h.flags & FLAG_DIAG:

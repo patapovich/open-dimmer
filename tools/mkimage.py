@@ -144,7 +144,7 @@ def make_full(app: bytes, boot: bytes) -> bytes:
     check_app(app, h, test=None)
     if len(app) > fw.BOOT_APP_MAX:
         refuse(f"app of {len(app)} bytes: its bytes past 14 KB go into the hidden flash past the "
-               "settings ring, which no full image can hold (tools/swd/install_hidden.sh)")
+               "settings ring, which no full image can hold (docs/INSTALL-PROGRAMMER.md)")
     if len(app) > bid["app_max"]:
         refuse(f"app of {len(app)} bytes, the bootloader takes {bid['app_max']}")
     print(f"bootloader: {kind}, {len(boot)} bytes; boot sector CRC-32 0x{crc:08X} (DP 136)",

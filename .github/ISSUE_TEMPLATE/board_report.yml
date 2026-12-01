@@ -53,7 +53,7 @@ body:
     id: flash
     attributes:
       label: Flash size check (ZDMS16 names)
-      description: The answer to the `genBasic` 65365 read after the conversion, if you made it (the guide shows how).
+      description: The answer to the `genBasic` 65365 read after the conversion, if you made it (how: "Flash size check" in docs/UPDATING.md).
   - type: textarea
     id: photos
     attributes:

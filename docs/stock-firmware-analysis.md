@@ -6,6 +6,21 @@ module swapped). Dump: mainflash.bin (20 KB, all used), optionbytes.bin. Disasse
 analysis scripts are kept outside the repo; the dumps are public (see "How the WiFi PY32 dump
 was made").
 
+This page is a dated log: later entries correct earlier ones. In short:
+
+- **No MCU update over the UART.** The factory PY32 firmware (Zigbee 1.0.7, WiFi 1.0.3) answers
+  the version query 0x0B and ignores the update notice 0x0C.
+- **Read protection.** The Zigbee units checked here are read-protected (RDP level 1), so their
+  firmware cannot be dumped; the WiFi dump is the reference. (A `_TZE204_o9gyszw2` unit was not:
+  [variant-tze204-o9gyszw2.md](variant-tze204-o9gyszw2.md).)
+- **SWD.** The factory firmware turns the SWD pins into outputs about 1.5 s after power-up: a
+  probe attaches within that window (or with BOOT0 high), not under reset.
+- **Pins.** PA4 zero cross, PA0 / PA1 gate drive, PB1 / PB2 wall switches S1 / S2, PA6 module
+  button, PA5 LED (active low), PA2 / PA3 UART to the radio module.
+- **The remote ISP ideas were not built.** Open Dimmer has its own bootloader instead, written
+  once over SWD: by the Zigbee module through two wires ([INSTALL.md](INSTALL.md)) or by a
+  programmer.
+
 ## Option bytes
 - OPTR = 0xBEAA (complement 0x4155): RDP = 0xAA → level 0, no readout protection.
 - nBOOT1 = 1 → at reset BOOT0 (pin 5, PB6/PF4) high = ROM bootloader (ISP on USART PA2/PA3), low = flash.
@@ -25,8 +40,8 @@ was made").
 | 15 | PA4 | EXTI rising+falling, pull-up → mains zero-cross |
 | 11, 12 | PA0, PA1 | AF13 (timer) → triac gate drive / phase control |
 | 4 | PB3 | AF1 (timer) |
-| 7 | PA5 | push-pull output (LED?) |
-| 2 / 3 | PA13 / PA14 | SWD at reset, reconfigured as push-pull outputs at run time (0x08003B4C) → SWD needs connect-under-reset (NRST pin 10) |
+| 7 | PA5 | push-pull output: the LED (active low) |
+| 2 / 3 | PA13 / PA14 | SWD at reset, reconfigured as push-pull outputs at run time (0x08003B4C) → SWD attaches only in the first ~1.5 s after power-up ("Board headers" below) |
 | 5 | PB6/PF4-BOOT0 | never configured by the firmware |
 
 Timers TIM1 and TIM16 are used heavily (phase-angle control); USART1 once.
@@ -34,8 +49,9 @@ Timers TIM1 and TIM16 are used heavily (phase-angle control); USART1 once.
 ## Conclusions
 - Neither the module button nor S1/S2 is on BOOT0 (confirmed on HW 2026-11-16: button held at
   power-on → MCU ran its own firmware). The button is PA6, S1/S2 are PB1/PB2.
-- Remote PY32 ISP needs two wires to free ZTU GPIOs: pin 5 (BOOT0) and pin 10 (NRST); a power
-  cycle is no substitute for NRST (see below). The bootloader then talks on the existing UART.
+- Remote PY32 ISP would need two wires to free ZTU GPIOs: pin 5 (BOOT0) and pin 10 (NRST); a
+  power cycle is no substitute for NRST (see below). The ROM bootloader would then talk on the
+  existing UART. (An idea of 2026-11-16, not built.)
 - Readout is not protected: the stock firmware can be read back over SWD or ISP for a rollback copy.
 
 ## ZTU module pinout (Tuya ZTU datasheet, FCC ID 2ANDL-ZTU, top view)
@@ -43,10 +59,11 @@ Timers TIM1 and TIM16 are used heavily (phase-angle control); USART1 once.
 - Right edge, top → bottom: D3, D7, C0, SWS, B6 (ADC), A0, A1
 - Bottom edge (long pads), left → right: VCC, GND, B5, B4, D2, C3, C2
 - ZDMS16-2: ZTU sits on a riser with a 5-pin header TX, RX, NC, VCC, GND; middle (NC) unused
-  (issue #387 photos). Free GPIOs for extra wiring: C2/C3/D2/B4/B5 (bottom), A0/A1/C0/D7/D3 (right),
+  ([romasku/tuya-zigbee-switch issue #387](https://github.com/romasku/tuya-zigbee-switch/issues/387),
+  photos). Free GPIOs for extra wiring: C2/C3/D2/B4/B5 (bottom), A0/A1/C0/D7/D3 (right),
   C4/C1/D4 (left). Avoid SWS and RST.
 
-## Remote PY32 programming, what it takes
+## Remote PY32 programming, what it takes (ideas of 2026-11-16, not built)
 - BOOT0 alone is not enough: the PY32 samples BOOT0 within ms of power-up, before the Telink
   firmware can drive a GPIO, so a power cycle cannot be used to enter the ROM bootloader.
   BOOT0 + NRST (pin 10) both wired to ZTU GPIOs would be needed (hold BOOT0 high, pulse NRST).
@@ -74,7 +91,7 @@ Timers TIM1 and TIM16 are used heavily (phase-angle control); USART1 once.
 - Stock ZTU image of _TZE284_jtbgusdc: the public 1 MB dump (see "How the WiFi PY32 dump was
   made").
 
-## 0x0B probe on the Zigbee unit (spare <spare IEEE>, fw 1.1.3-e616064b, 2026-11-16 23:13)
+## 0x0B probe on the Zigbee unit (a spare module, fw 1.1.3-e616064b, 2026-11-16 23:13)
 - Diag control 0x8B sent 0x0B with no data; the MCU answered 0x0B in 3 ms with data 0x47
   (71). Tuya encoding xx.yy.zzzz → MCU firmware 1.0.7. (The WiFi dump was 1.0.3, other build.)
 - So the Zigbee PY32 runs the Tuya Zigbee MCU SDK and knows the version query that belongs to
@@ -82,7 +99,8 @@ Timers TIM1 and TIM16 are used heavily (phase-angle control); USART1 once.
 - Not tried: 0x0C. If the MCU implements OTA by erasing its app and then pulling blocks
   (20 KB flash leaves no room for a second copy), an aborted or malformed start could leave
   the dimmer in its loader. Read the Zigbee PY32 over SWD first to see the loader and the
-  image format it expects.
+  image format it expects. (Tried later the same night: 0x0C is ignored, see the two 0x0C
+  probes below.)
 
 ## Stock ZTU firmware (_TZE284_jtbgusdc, the 1 MB dump) — MCU OTA path, 2026-11-16
 Disassembled with tc32-elf-objdump (the Telink toolchain from the fork's tools.mk). Layout:
@@ -106,7 +124,8 @@ Tuya bootloader 0x0–0x6A0C, app at 0x8000 (KNLT, 0x42214 bytes).
   mcuOtaBlockDataRequest 0x13, mcuOtaBlockDataResponse 0x14, mcuOtaResult 0x15).
 - Consequence: MCU OTA is a real Tuya feature of this device. Our firmware could offer the
   same pipe, and a Z2M script could serve the blocks. Missing piece: an MCU image the PY32
-  loader accepts (format, CRC); only an SWD read of the Zigbee PY32 shows that.
+  loader accepts (format, CRC); only an SWD read of the Zigbee PY32 shows that. (Later: the
+  Zigbee PY32 ignores 0x0C, so there is no loader behind the pipe: the 0x0C probes below.)
 
 ## WiFi PY32 firmware, second pass (2026-11-16 late)
 Update side, all paths checked:
@@ -153,7 +172,8 @@ Dimming engine (the reference for Open Dimmer):
   reply, no 0x0D, no 0x0E); DP dump afterwards normal.
 - CONCLUSION: the Zigbee PY32 (fw 1.0.7) has no MCU OTA; 0x0B is answered, 0x0C ignored.
   Same as the WiFi build. The stock ZTU's OTA pipe is generic Tuya module code.
-  PY32 updates are physical only: SWD (connect under reset), or ROM ISP with BOOT0 + NRST.
+  PY32 updates are physical only: SWD (within ~1.5 s of power-up, as found the next day), or
+  ROM ISP with BOOT0 + NRST.
   Residual doubt: only if the MCU's product key differs from "jtbgusdc" (not read out; the
   diag log keeps only the first 4 bytes of a 0x01 answer).
 
@@ -197,12 +217,12 @@ Dimming engine (the reference for Open Dimmer):
 - Pull-down check (off mains, multimeter): resistance Q1/Q2 gate (left lead) ↔ source (right lead),
   both polarities; 1–100 kΩ = pull-down present. Also PY32 pin 11/12 (PA0/PA1) ↔ pin 1 (VSS).
 - 2026-11-17 Zigbee board check (spare, Open Dimmer DIAG build): wall push button wired L–S1 (module label) pulls PB1 low
-  as a STEADY level while pressed (no 50 Hz pulses); N–S1 gives nothing. ZC detector PA4: symmetric square
-  wave 10.07/10.02 ms, ±20 µs jitter, clean under an LED load.
+  as a STEADY level while pressed (no 50 Hz pulses); N–S1 gives nothing. ZC detector PA4: a nearly symmetric
+  square wave, 10.07 / 10.02 ms, ±20 µs jitter, clean under an LED load.
 
 ## Stock ZTU and unknown commands (stock ZTU dump, 2026-11-19)
 What the stock Tuya ZTU does with the frames of Open Dimmer's v2 bootloader and app that it does
-not know (docs/BOOTLOADER.md section 15, "Open Dimmer under a stock Tuya ZTU", review FB-3).
+not know (docs/BOOTLOADER.md section 15, "Open Dimmer under a stock Tuya ZTU").
 Source: the public 1 MB dump of the _TZE284_jtbgusdc ZTU named above (sha256 f4afb7a8b559...,
 one dump of unknown version; nothing of this ran on hardware). Addresses are file offsets; the
 TLSR8258 runs the image from flash address 0. `tests/test_stock_ztu_dump.py` pins these facts
@@ -239,7 +259,7 @@ against the file (`STOCK_ZTU_DUMP=<path>`; skipped without it).
   second.
 
 ## Stock MCU parser limits (WiFi 1.0.3 dump, inferred for Zigbee 1.0.7, 2026-11-19)
-The limits every frame of an own ZTU to a factory MCU must respect (review FA-5): the written
+The limits every frame of an own ZTU to a factory MCU must respect: the written
 basis of ZTU contract item 6 (`src/ota_proto.h`, fork `src/zigbee/tuya_mcu_ota.h`), which every
 later ZTU release keeps. From the disassembly of the WiFi DMS16-W1 dump (mainflash.bin, above).
 The Zigbee PY32 1.0.7 is read-protected ("SWD read of the Zigbee PY32" above) and probably

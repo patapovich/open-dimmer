@@ -149,13 +149,16 @@ tried one.
 
 ## Reports
 
-Reports turn these boards into tested ones. Please
-[open an issue](https://github.com/patapovich/open-dimmer/issues) with:
+Reports turn these boards into tested ones. Please fill in the
+[board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml)
+with:
 
 - the board, its Tuya name and `appVersion` (from `database.db`);
 - photos of both sides of the main board (the MCU marking, CN2, the Q2 pads) and of the Zigbee
   module;
 - what happened: the OTA (Zigbee2MQTT log), the model and build afterwards, whether the light and
-  the wall switch work, and the `mcu_firmware` and `mcu_version` text.
+  the wall switch work, and the `mcu_firmware` and `mcu_version` text;
+- the flash size check of the converted module ("Flash size check" in
+  [UPDATING.md](UPDATING.md#two-updates-to-120)).
 
 Do not post `coordinator_backup.json` or your network key.

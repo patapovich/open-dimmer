@@ -1,0 +1,85 @@
+# Updating an AVATTO ZDMS16-2
+
+For a module that already runs the fork's Zigbee firmware. A new install:
+[INSTALL.md](INSTALL.md). The Tuya TS110E: [INSTALL-TS110E.md](INSTALL-TS110E.md#later-updates).
+
+- [A normal update](#a-normal-update)
+- [Two updates to 1.2.0](#two-updates-to-120): from a Zigbee firmware build before 1.2.0
+- [Bootloader v3 for 2.2.8](#bootloader-v3-for-228): when `mcu_version` stays at 2.2.7 or older
+
+## A normal update
+
+1. Download `switch_custom.js` again from
+   [zigbee2mqtt/converters](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zigbee2mqtt/converters)
+   and restart Zigbee2MQTT.
+2. OTA page → check for updates on the dimmer → update.
+3. **Reconfigure** the device.
+
+Open Dimmer needs no step of its own. The Zigbee firmware carries it and updates the dimmer chip
+while the light is off: 70 seconds after it was switched off (or after the Zigbee firmware
+started, if it was off already), a day later at the latest. That takes a few seconds and keeps
+the light dark, then the light comes back as it was. The wires stay in the module.
+
+An update cut short is fetched again. A version that fails to start three times in a row is
+replaced by another image the Zigbee firmware carries (an older one too).
+
+## Two updates to 1.2.0
+
+From 1.2.0 the Zigbee firmware uses the Zigbee module's 1 MB flash layout, which leaves room for
+later fixes. A module on a build before 1.2.0 (`1.1.3-…`) gets there with two updates in a row.
+It stays paired and keeps its network, settings, bindings and scenes.
+
+1. **Check the flash size** (below). Every ZDMS16-2 seen so far passes.
+2. **Update.** Zigbee2MQTT offers the transition build first; it shows as `1.2.0-ebfc1d3d`. Its
+   first start-up moves everything to the new layout and takes a few seconds longer. The lights
+   stay as they are.
+3. **Update again.** When the module is back, check for updates and install the build offered.
+   Do this soon: the transition build is only the step between.
+4. Download `switch_custom.js` again, restart Zigbee2MQTT, then **Interview** and
+   **Reconfigure** the device.
+
+Between the two updates the dimmer works as before, Open Dimmer updates included. Only the wire
+install (`mcu_flasher`), `update_bootloader` and the features new in 1.2.0 wait for the second
+update. There is no way back to the old layout over the air.
+
+**Flash size check.** The new layout needs a Zigbee module with 1 MB of flash. Read attribute
+`65365` of `genBasic`, endpoint 1: in Zigbee2MQTT's Dev console, or publish
+`{"read":{"cluster":"genBasic","attributes":[65365]}}` to `zigbee2mqtt/<device name>/set` and
+look for `Read result of 'genBasic'` in Zigbee2MQTT's log. The third byte must be `20` (1 MB), as
+in `[2,0,20,...]`. With `19` (512 KB) do not update, and please
+[open an issue](https://github.com/patapovich/open-dimmer/issues).
+
+**Do not skip the transition build.** Do not set an image type in the Zigbee firmware's config
+string (the `i<n>` token) on a ZDMS16-2. On the old layout it can make the module take a normal
+build without the transition: that build starts empty (paired again with Permit join), and the
+old settings stay in flash, unread, until the transition is flashed by hand. The 1 MB layout
+ignores the token.
+
+More, and what was tested: the fork's
+[two updates to 1.2.0](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#avatto-zdms16-2-two-updates-to-120).
+
+## Bootloader v3 for 2.2.8
+
+Open Dimmer 2.2.8 needs the dimmer chip's bootloader v3, and a bootloader is written only over
+the two wires. A module whose Open Dimmer was installed by a Zigbee firmware build before
+`1.1.3-d903f5ea` has v2 and keeps its Open Dimmer version until it gets v3.
+
+**The sign:** `mcu_version` still shows 2.2.7 or older a day after the Zigbee firmware update.
+(The read-only job `survey_full` of `mcu_flasher` also tells: its status ends with
+`bootloader v2` or `bootloader v3`.)
+
+1. Update the Zigbee firmware to 1.2.0 or later, both updates if the module is on an older build
+   ([two updates to 1.2.0](#two-updates-to-120)): the transition build has no `mcu_flasher`.
+2. Set the device option `mcu_flasher` to `show`.
+3. Write `update_bootloader` to `mcu_flasher_confirm`, then within 60 s set `mcu_flasher` to
+   `update_bootloader`. The light goes dark for a few seconds while the bootloader is written:
+   keep the power on.
+4. ✅ `mcu_flasher_status` says the job is done and shows `bootloader v3`. The new bootloader
+   fetches 2.2.8 at once (no power cycle), and `mcu_version` shows 2.2.8 a minute later.
+
+Until then the module works as before on its version. One limit: the repair after failed starts
+and the [button rescue](INSTALL.md#button-rescue) cannot install the 2.2.8 the Zigbee firmware
+carries (it is too large for v2).
+
+A module installed with an SWD programmer and no wires stays on its version for now: the
+programmer script cannot write v3 yet ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)).

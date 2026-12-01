@@ -33,7 +33,7 @@ HA_TOKEN=... python3 tools/custom_curve.py --ha http://homeassistant.local:8123 
     --device bedroom-dimmer --channel l1 --sensor bedroom-presence --save bedroom.json --apply
 ```
 
-It measures 14 levels with the linear curve, each switched on from dark (about 7 minutes), puts
+It measures 14 levels with the linear curve, each switched on from dark (4 to 5 minutes; the tool prints its estimate), puts
 the lamp's curve back, computes the custom curve, writes it and selects it. Without `--apply` it
 only prints the curve; `--load bedroom.json` computes it again from a saved measurement.
 

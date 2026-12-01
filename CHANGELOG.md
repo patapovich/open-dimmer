@@ -24,8 +24,8 @@ Short, user-facing summary per release. The release notes on GitHub are taken fr
   dark. With the compensation set, the output is lowered after the light came down, most at
   the minimum, less higher up (none once the conduction is a tenth of the half cycle above the
   minimum's, whatever the maximum), and never while it rises or right after it came on. Set it to the difference at the minimum: dim down from bright to the minimum
-  and lower the compensation step by step until it looks like the minimum switched on from
-  dark. The level shown does not change.
+  and raise the compensation step by step from 0 until it looks like the minimum switched on
+  from dark. The level shown does not change.
 - A custom dimming curve per channel (`custom`, a table of 17 points written from Zigbee2MQTT
   as `custom_curve`): for a lamp whose light the built-in curves do not spread evenly.
   `tools/custom_curve.py` measures a lamp (an illuminance sensor in Zigbee2MQTT, or a phone's
@@ -53,10 +53,10 @@ Short, user-facing summary per release. The release notes on GitHub are taken fr
   value times 1000 / (max - min) on the 10..1000 scale (e.g. 6 on a 276..551 range is now 22).
 - Network reset from the wall, as the factory firmware does it: 8 quick closures of one wall
   switch (each within 10 s of the first) ask the Zigbee module to leave and pair again, and the
-  switch's light blinks for 3 s. Under the fork's Zigbee firmware the count is its "multi press
-  reset count" (0 turns it off; below 8 it is taken as 8, the factory count, so quick taps and
-  toggling never reset).
-  A toggle switch counts its closures: 8 of them are about 16 flips.
+  switch's light blinks for 3 s. Under the fork's Zigbee firmware the count is its
+  `multi_press_reset_count`, 10 by default (0 turns it off; below 8 it is taken as 8, the factory
+  count, so quick taps and toggling never reset).
+  A toggle switch counts its closures: 10 of them are about 20 flips.
 - With lamp compensation, a dim-down from a low level (or a hold down at the minimum) reaches
   the same lowest light as one from above; before, it took a visit up first. Switched on at the
   minimum, the light stays where it starts.
