@@ -48,9 +48,10 @@ HA_TOKEN=... python3 tools/custom_curve.py --ha http://homeassistant.local:8123 
 
 The wall switch's hold slows down near the minimum by `hold_slow_zone` (a share of the range):
 made for the built-in curves, whose bottom changes fast. With a custom curve every step is
-already the same step of brightness, so set `hold_slow_zone` to **0** for an even speed over
-the whole hold. `hold_time` is the time for the whole scale 0..100 %, not for your min..max: with
-a narrow range raise it (up to 10 s) for a slower hold.
+already the same step of brightness, so a hold of the lit light keeps one speed down to the
+minimum. `hold_slow_zone` then only slows the start of a hold from dark: set it to **0** if you
+do not want that slow start. `hold_time` is the time for the whole scale 0..100 %, not for your
+min..max: with a narrow range raise it (up to 10 s) for a slower hold.
 
 ## A sensor that is not linear
 

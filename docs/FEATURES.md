@@ -2,8 +2,9 @@
 
 Everything the AVATTO ZDMS16-2 does with Open Dimmer and the fork's Zigbee firmware, and every
 setting Zigbee2MQTT shows for it, with its values and default. This page describes Open Dimmer
-**2.2.8** and the Zigbee firmware that carries it (build `1.1.3-d903f5ea` and later). How to
-install: [INSTALL.md](INSTALL.md).
+**2.2.8** and the Zigbee firmware that carries it (build `1.2.0` and later). How to
+install: [INSTALL.md](INSTALL.md). The Tuya TS110E has the same settings without Open Dimmer:
+see the TS110E column of [At a glance](#at-a-glance).
 
 The names are Zigbee2MQTT's. A setting **per channel** exists once for each channel: Zigbee2MQTT
 shows it on the endpoints `l1` and `l2`, and MQTT and Home Assistant name it `<name>_l1` and
@@ -43,43 +44,55 @@ options](#zigbee2mqtt-device-options)).
 
 ## At a glance
 
-| Area | Feature | Setting or command | Needs |
-|---|---|---|---|
-| Light | Two dimmable lights | `state`, `brightness` | Zigbee firmware |
-| Light | The lamp's range, the slider spread over it | `min_level`, `max_level` | Zigbee firmware |
-| Light | The level the light comes on at | `on_level`, `on_level_local` | Zigbee firmware; `on_level_local`: Open Dimmer |
-| Light | A brightness set while off, kept for the next on | `execute_if_off` | Zigbee firmware |
-| Light | Remotes that dim by move, step and stop | Level Control commands | Zigbee firmware |
-| Fades | Exact transition times | `transition`, `brightness_fade_time` | Open Dimmer |
-| Fades | Fade on and off, a slow end of the fade off | `fade_on_time`, `fade_off_time`, `fade_off_slow_zone` | Open Dimmer |
-| Curves | Dimming curves for LED and incandescent lamps | `dimming_curve` | Open Dimmer |
-| Curves | A curve measured for the lamp | `custom_curve` | 2.2.8 |
-| Curves | Lamp compensation | `lamp_compensation` | 2.2.8 |
-| Curves | Start boost for LED drivers | `start_boost` | Open Dimmer |
-| Wall switch | Toggle, state or momentary switch | `switch_type` | Zigbee firmware |
-| Wall switch | Hold dimming speed and its slow zone | `hold_time`, `hold_slow_zone` | Open Dimmer |
-| Wall switch | The hold learns which way you want | – | Open Dimmer |
-| Wall switch | A long press from off rises from the minimum | `long_press_from_off` | 2.2.8 |
-| Wall switch | Double tap to full brightness | `double_tap_full` | 2.2.8 |
-| Wall switch | Normal, detached or off | `switch_mode` | Open Dimmer |
-| Gestures | Single, double, triple, hold, release as actions | `action` | Open Dimmer |
-| Gestures | A press reported at once | `fast_press` | Open Dimmer |
-| Direct control | Bound lights and groups follow the wall switch | Bind, source endpoint 3 / 4 | Zigbee firmware; detached mode: Open Dimmer |
-| Direct control | What goes to the bound lights | `bind_mode`, `double_press_action`, `triple_press_action` | Open Dimmer |
-| Scenes | Zigbee Scenes, 16 per module | `scene_store`, `scene_recall`, ... | Zigbee firmware |
-| Groups | Zigbee groups | Zigbee2MQTT groups | Zigbee firmware |
-| Power | Power-on behaviour | `power_on_behavior` | Zigbee firmware (both channels together); per channel: Open Dimmer |
-| Power | Power-on level | `current_level_startup` | Open Dimmer |
-| Power | Back as it was after a restart | – | Open Dimmer |
-| Timers | Auto-off | `countdown` | Open Dimmer |
-| Timers | Identify | `identify` | Open Dimmer |
-| Network | Network reset by wall switch presses | `multi_press_reset_count` | 2.2.8 (factory chip: a fixed 8) |
-| Network | Module button | – | Open Dimmer |
-| Network | Conversion from the stock firmware keeps the network | `factory_identity` | Zigbee firmware |
-| Updates | Zigbee firmware over the air | Zigbee2MQTT OTA | Zigbee firmware |
-| Updates | Open Dimmer installed and updated by the Zigbee firmware | `mcu_flasher`, ... | Zigbee firmware and the two wires |
-| Updates | A failed update repairs itself; button rescue | – | Open Dimmer |
-| Diagnostics | Versions, health of the dimmer chip | `mcu_*` | Zigbee firmware; health: Open Dimmer |
+| Area | Feature | Setting or command | ZDMS16-2 needs | TS110E |
+|---|---|---|---|---|
+| Light | Two dimmable lights | `state`, `brightness` | Zigbee firmware | yes (255 output levels) |
+| Light | The lamp's range, the slider spread over it | `min_level`, `max_level` | Zigbee firmware | yes |
+| Light | The level the light comes on at | `on_level`, `on_level_local` | Zigbee firmware; `on_level_local`: Open Dimmer | yes |
+| Light | A brightness set while off, kept for the next on | `execute_if_off` | Zigbee firmware | yes |
+| Light | Remotes that dim by move, step and stop | Level Control commands | Zigbee firmware | yes |
+| Fades | Exact transition times | `transition`, `brightness_fade_time` | Open Dimmer | yes |
+| Fades | Fade on and off, a slow end of the fade off | `fade_on_time`, `fade_off_time`, `fade_off_slow_zone` | Open Dimmer | yes |
+| Curves | Dimming curves for LED and incandescent lamps | `dimming_curve` | Open Dimmer | yes |
+| Curves | A curve measured for the lamp | `custom_curve` | 2.2.8 | yes |
+| Curves | Lamp compensation | `lamp_compensation` | 2.2.8 | yes |
+| Curves | Start boost for LED drivers | `start_boost` | Open Dimmer | yes, with a level and a fade of its own (`start_boost_level`, `start_boost_fade`) |
+| Wall switch | Toggle, state or momentary switch | `switch_type` | Zigbee firmware | yes |
+| Wall switch | Hold dimming speed and its slow zone | `hold_time`, `hold_slow_zone` | Open Dimmer | yes |
+| Wall switch | The hold learns which way you want | – | Open Dimmer | yes |
+| Wall switch | A long press from off rises from the minimum | `long_press_from_off` | 2.2.8 | yes |
+| Wall switch | Double tap to full brightness | `double_tap_full` | 2.2.8 | yes |
+| Wall switch | Normal, detached or off | `switch_mode` | Open Dimmer | yes |
+| Wall switch | One channel goes along with the other's wall switch | `follow`, `follow_on_level`, `follow_off_level` | Zigbee firmware (shown with the Open Dimmer settings) | yes |
+| Gestures | Single, double, triple, hold, release as actions | `action` | Open Dimmer | yes |
+| Gestures | A press reported at once | `fast_press` | Open Dimmer | yes |
+| Direct control | Bound lights and groups follow the wall switch | Bind, source endpoint 3 / 4 | Zigbee firmware; detached mode: Open Dimmer | yes |
+| Direct control | What goes to the bound lights | `bind_mode`, `double_press_action`, `triple_press_action` | Open Dimmer | yes |
+| Direct control | A bound remote's hold and double tap work as the wall switch's | `remote_hold_like_wall_switch`, `remote_double_tap` | Zigbee firmware (shown with the Open Dimmer settings) | yes |
+| Scenes | Zigbee Scenes, 16 per module | `scene_store`, `scene_recall`, ... | Zigbee firmware | yes |
+| Groups | Zigbee groups | Zigbee2MQTT groups | Zigbee firmware | yes |
+| Power | Power-on behaviour | `power_on_behavior` | Zigbee firmware (both channels together); per channel: Open Dimmer | yes |
+| Power | Power-on level | `current_level_startup` | Open Dimmer | yes |
+| Power | Back as it was after a restart | – | Open Dimmer | yes, after a restart of the module |
+| Timers | Auto-off | `countdown` | Open Dimmer | yes |
+| Timers | Identify | `identify` | Open Dimmer | yes |
+| Network | Network reset by wall switch presses | `multi_press_reset_count` | 2.2.8 (factory chip: a fixed 8) | yes |
+| Network | Module button | – | Open Dimmer | yes |
+| Network | Conversion from the stock firmware keeps the network | `factory_identity` | Zigbee firmware | yes |
+| Network | State reports are acknowledged, and sent again when lost | – | Zigbee firmware | yes |
+| Network | Battery devices that talk through the module: a waiting message is announced, a dead route back to them is reported | – | Zigbee firmware | yes |
+| Network | The module's routes show in Zigbee2MQTT's network map | – | Zigbee firmware | yes |
+| Updates | Zigbee firmware over the air | Zigbee2MQTT OTA | Zigbee firmware | yes |
+| Updates | Open Dimmer installed and updated by the Zigbee firmware | `mcu_flasher`, ... | Zigbee firmware and the two wires | – (the factory dimmer chip stays) |
+| Updates | A failed update repairs itself; button rescue | – | Open Dimmer | – |
+| Diagnostics | Versions, health of the dimmer chip | `mcu_*` | Zigbee firmware; health: Open Dimmer | `mcu_version` is the built-in dimmer's (1.0.0); no health values or temperature |
+| Diagnostics | Whether the module's own network commands are secured | `nwk_command_security` | Zigbee firmware | yes |
+
+The **TS110E** column is the Tuya TS110E 2-gang dimmer (`_TZ3210_3mpwqzuu`): it keeps its
+factory dimmer chip, and the Zigbee firmware does all of this itself, so nothing there needs
+Open Dimmer. Its defaults and where it differs:
+[the TS110E page](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/ts110e.md).
+The rest of this page describes the ZDMS16-2.
 
 ## Light and brightness
 
@@ -172,7 +185,7 @@ Each channel has a wall switch input (S1, S2).
 |---|---|---|---|---|
 | `switch_type` | channel | `toggle`, `state`, `momentary` | `toggle` | toggle: a rocker switch, every flip toggles. state: a rocker switch, its position is on or off. momentary: a push button, a press toggles and a hold dims. |
 | `switch_mode` | channel | `normal`, `detached`, `off` | `normal` | normal: the switch switches and dims the light. detached: the light only follows the network, the switch only reports its gestures (and drives bound lights). off: the switch is ignored. |
-| `hold_time` | channel | 0.1..10 s | 3.3 s | A hold of a momentary switch over the whole range. |
+| `hold_time` | channel | 0.1..10 s | 3.3 s | The pace of a momentary switch's hold: this long for the whole output scale 0..100 %, so a hold across a narrowed `min_level`..`max_level` takes its share of it (plus the slow zone). |
 | `hold_slow_zone` | channel | 0..100 % | 25 % | A hold slows down in this lowest part of `min_level`..`max_level`, to pick a very dim level: going down, and rising from dark. Before 2.2.8: a share of the whole output scale, default 20 %. |
 | `long_press_from_off` | channel | true, false | true | A long press while off: true, the light comes on at its minimum, waits there 0.7 s and rises while held, so it can be let go at any level from the lowest. false: it comes on at its level as for a tap, and the hold dims from there (2.2.8). |
 | `double_tap_full` | channel | true, false | true | Two short taps of a momentary switch (normal mode) take the light to `max_level`, from off and from on. false: each tap toggles (2.2.8). |
@@ -182,7 +195,7 @@ Each channel has a wall switch input (S1, S2).
 
 - A tap from off turns the light on at the press, to its on level. A tap while lit turns it off
   at the release.
-- A hold (a press of 0.4 s or more) of the lit light dims it at `hold_time` over the range, slower
+- A hold (a press of 0.4 s or more) of the lit light dims it at the pace of `hold_time`, slower
   in the slow zone. The release stops it at once and saves the level. During a hold the level is
   reported every 0.5 s, so Home Assistant and bound lights follow it.
 - Which way a hold goes: the first hold goes towards the far end. A hold that starts within 2 s
@@ -205,6 +218,15 @@ says.
 - A momentary or toggle switch already closed at power-up is no press.
 - The S1 input stays low about 0.1 s after a release, so a very fast double tap on it can merge
   into one press in hardware.
+
+**One channel following the other.** The module does this itself, at once, with no round trip
+through the network:
+
+| Setting | Per | Values | Default | What it does |
+|---|---|---|---|---|
+| `follow` | channel | `none`, the other channel | `none` | This channel goes along with the other channel's wall switch: at its on to `follow_on_level`, at its off or its countdown's end to `follow_off_level`. Not at its holds, and not at commands from the network. |
+| `follow_on_level` | channel | 1..254 | 254 | The brightness this channel goes to when the channel it follows is switched on at its wall switch. |
+| `follow_off_level` | channel | 0..254 | 0 | The brightness it goes to when that channel goes off at its wall switch or its countdown ends. 0: off. Above 0 it also comes on if it was off (a night light). |
 
 ## Gestures (actions)
 
@@ -263,6 +285,17 @@ What the bound lights get:
 - Nothing goes out without a binding. The light entities stay as they are.
 - With the factory dimmer chip the normal mode works; `bind_mode` and the actions are not
   shown.
+
+**The other way: a remote or a switch bound to this light.** Its commands are followed as
+they come. Two settings, off by default, make a simple remote work as the wall switch does:
+
+| Setting | Per | Values | Default | What it does |
+|---|---|---|---|---|
+| `remote_hold_like_wall_switch` | channel | true, false | false | For a remote or switch with one button for both ways, whose holds only alternate up and down. The light picks the way of its hold as for the wall switch's: from off it comes on at the minimum and goes up; at or near the minimum up, at or near the maximum down; within 2 s of the last hold's end the other way; else towards the far end. A hold down stops at the minimum and the light stays on. The release stops it, and the speed is the remote's. Leave it off for a remote with separate up and down buttons. |
+| `remote_double_tap` | channel | true, false | false | For a remote or switch that sends a Toggle per tap: two Toggles within 0.5 s take the light to full, as the wall switch's double tap. With it on, every Toggle that switches the light off acts 0.5 s later (it waits for a second one), also a toggle from Home Assistant or Zigbee2MQTT. |
+
+Both are in the builds on the 1 MB layout (1.2.0 and later), not in the transition build
+between the two updates. A module paired before shows them after a **Reconfigure**.
 
 ## Scenes and groups
 
@@ -352,7 +385,8 @@ device instead of a group recalls that device's own scene (group 0).
 - **A failed update repairs itself**: an update cut short (a power cut) is fetched again. A
   version that fails to start three times in a row opens rescue windows in which another image
   the Zigbee firmware carries is installed, an older one too; the same image is not written
-  again.
+  again. A dimmer chip that still has bootloader v2 cannot take 2.2.8 this way (too large for
+  v2), nor by the button rescue: give it v3 first.
 - **Bootloader v3**: 2.2.8 and later need it; a module that has v2 gets it over the two wires
   from Zigbee2MQTT ([INSTALL.md, Updates](INSTALL.md#updates)).
 - **Button rescue**: hold the module button while the power comes, and the version the Zigbee
@@ -377,12 +411,14 @@ The two-wire link has controls of its own in Zigbee2MQTT, shown with the device 
 |---|---|---|
 | `mcu_firmware` | Open Dimmer or the factory (Tuya) firmware of the dimmer chip; while not Open Dimmer, also an install that waits for a power cycle, runs or failed | Zigbee firmware |
 | `mcu_version` | The dimmer chip's firmware version | Zigbee firmware |
+| `mcu_build` | Open Dimmer's build number. One version can have several builds; the module updates the dimmer chip when the firmware it carries is a newer build | Open Dimmer |
 | `factory_identity` | What the module was from the factory: the manufacturer name of its factory Zigbee firmware and the factory dimmer chip's version (for example `_TZE284_jtbgusdc, MCU 1.0.7`) | Zigbee firmware |
 | `mcu_uptime` | Time since the dimmer chip's last start | Open Dimmer |
 | `mcu_reset_cause` | Why it last started: power (power-up or brown-out), software (an update or a fault), watchdog, pin | Open Dimmer |
 | `mcu_zero_cross_losses` | Times it lost its lock on the mains zero cross since its start | Open Dimmer |
 | `mcu_uart_rx_losses` | Bytes from the Zigbee module it lost since its start | Open Dimmer |
 | `mcu_temperature` | The dimmer chip's die temperature, about ±10 °C absolute (nothing acts on it) | Open Dimmer |
+| `nwk_command_security` | Whether the network commands the module sends itself (link status, route discovery) are secured: `secured`; `repaired_at_start` / `repaired_at_join`: they were unsecured, which other routers drop, and the module repaired it (shown until its next restart); `unsecured`: a network without network security; `tc_link_key_stale`: the coordinator answered none of the last 3 devices that tried to join through this module, most likely because it no longer has the module's trust centre link key (it ends at the next answer; if devices still cannot join through the module, pair the module again) | Zigbee firmware |
 | `mcu_settings_ring_moved` | Its settings are in the flash area of 2.1.14 and later, so larger versions can be installed | Open Dimmer |
 
 The health values come a few seconds after a restart of either chip (2.2.7), then every 10

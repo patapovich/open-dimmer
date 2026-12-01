@@ -43,7 +43,7 @@ Do [step 1 of INSTALL.md](INSTALL.md#1-zigbee-firmware-over-the-air) first.
 ## 2. Set up the PC
 
 ```
-sudo apt install python3-venv git curl
+sudo apt install python3-venv git curl openocd unzip zip
 mkdir -p ~/open-dimmer && cd ~/open-dimmer
 git clone https://github.com/patapovich/open-dimmer fw
 git clone https://github.com/IOsetting/py32f0-template
@@ -53,7 +53,8 @@ fw/tools/swd/make_opt_pack.sh "$PWD/py32f0-template" "$PWD/pack"
 .venv/bin/pyocd list
 ```
 
-✅ `pyocd list` shows the programmer. If not, add its udev rule.
+✅ `pyocd list` shows the programmer. If not, add its udev rule. `openocd --version` prints a
+version: the script attaches with OpenOCD and writes with pyOCD.
 
 ## 3. Install
 
@@ -83,11 +84,11 @@ fw/tools/swd/make_opt_pack.sh "$PWD/py32f0-template" "$PWD/pack"
 5. **When it beeps,** press the clip onto CN2 and hold it there until it says **DONE**
    (10–20 s).
 
-The script downloads the newest release and checks it against the release's `SHA256SUMS`, then
+The script downloads release 2.2.6 and checks it against the release's `SHA256SUMS`, then
 removes the read protection (which erases the stock firmware), writes the bootloader and Open
 Dimmer, reads them back and starts the firmware. On a module that already runs Open Dimmer it
-only re-flashes and keeps the settings. `IMAGE=release:vX.Y.Z` picks a release, `IMAGE=release`
-the newest.
+only re-flashes and keeps the settings. `IMAGE=release:vX.Y.Z` picks a release; `IMAGE=release`
+(the newest) stops from 2.2.8 on, see the note.
 
 > [!NOTE]
 > From 2.2.8 the app uses the dimmer chip's hidden flash (bootloader v3), and this script
@@ -128,7 +129,8 @@ Reconfigure again.
    ```
 
 3. **Firmware:** `FREQ=400000 IMAGE=release:v2.2.6 fw/tools/swd/install.sh` (the note in
-   section 3), or `IMAGE=<file>` for a `zdms16_py32_full.bin` of your own build. It reads back
+   section 3), or `IMAGE=<file>` for a `zdms16_py32_full.bin` of your own build of 2.2.6 or older
+   (from 2.2.8 a build makes no full image). It reads back
    and compares (`make flash-all` refuses an image this size).
 
 Never flash a `SIM=1` build to a module that goes back on the mains.
@@ -141,7 +143,8 @@ Never flash a `SIM=1` build to a module that goes back on the mains.
   written only over SWD. Health DP 136 reports its checksum; the release notes give the
   expected value.
 - After three starts in a row that failed, the bootloader waits 30 s before each start and
-  reinstalls the version the Zigbee firmware carries.
+  reinstalls the version the Zigbee firmware carries, if it fits: the bootloader v2 written here
+  cannot take 2.2.8 or later (too large for v2), so such a module is repaired with this script.
 - More pictures: [PY32 pinout and CN2](img/dms16-pinout-elektroda.png) (it shows the WiFi model;
   the PY32 side is the same).
 - Picture credits: the board and pinout pictures are by divadiow

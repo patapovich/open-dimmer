@@ -5,7 +5,7 @@ behaviour, how to build and release, and what is open. Users start from the
 [README](../README.md), the [install guide](INSTALL.md) and the [features and
 settings](FEATURES.md).
 
-Last updated: 2026-11-26.
+Last updated: 2026-12-01.
 
 > [!CAUTION]
 > **The board is not isolated from the mains.** Never connect a programmer, a computer or an earthed
@@ -15,7 +15,7 @@ Last updated: 2026-11-26.
 ## Contents
 
 - [At a glance](#at-a-glance)
-- [Coming next](#coming-next)
+- [Zigbee firmware 1.2.0](#zigbee-firmware-120)
 - [Terms](#terms)
 - [Datapoints](#datapoints)
 - [Behaviour](#behaviour)
@@ -50,36 +50,50 @@ dimmer chip without the wires.
 - lamp compensation and a custom curve on a measured LED lamp;
 - wall switch and Zigbee commands at the same moment (on, off and taps within 50 ms, taps and a
   double tap during a fade, a level command right after a wall switch on, an off during a hold);
-- network reset by wall switch presses (the presses given over SWD).
+- network reset by wall switch presses (the presses given over SWD);
+- Zigbee firmware 1.2.0 (the 1 MB layout): both updates from the public builds 1.1.3-d903f5ea
+  and 1.1.3-d983b68a, an interrupted move, the two-wire install and the bootloader update from v2
+  to v3, and the stock conversion on one bench module whose stock firmware had been written back
+  by wire (the key of a live stock pairing carried over has only been seen on builds before
+  1.2.0). Details: the fork's
+  [updating.md](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#avatto-zdms16-2-two-updates-to-120).
 
 Not yet tested: see [Open items](#open-items).
 
-## Coming next
+## Zigbee firmware 1.2.0
 
-Planned, may change; nothing here is released yet.
+What the fork's 1.2.0 builds bring. The full list: the fork's
+[changelog](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/changelog_home_dimmer.md).
 
-**Zigbee firmware (fork), next build:**
-
+- **1 MB flash layout** for the ZDMS16-2's Zigbee module: the Telink SDK's 1 MB layout, which
+  raises the firmware's slot from 208 KB (0x34000) to 256 KB (0x40000; 220 KB, 0x37000, usable
+  while every build also makes its stock conversion file) and keeps the module's network and
+  settings. A one-way move with two updates in a row from an earlier build (a transition build,
+  then the normal builds), for Zigbee modules with 1 MB of flash only (every ZDMS16-2 seen so
+  far). A conversion from the stock firmware stays one update. Instructions:
+  [INSTALL.md](INSTALL.md#1-mb-flash-layout).
 - Fixes from field reports: the network frame counter is never lowered at start-up; a module
   whose own network commands went out unsecured repairs itself (new diagnostic
   `nwk_command_security`); the module restarts after it has left a network; the dimmer chip is
   updated by build number (new diagnostic `mcu_build`).
 - Fixes backported from the newer Telink Zigbee SDK 4.0.x.
 - Attribute reports ask for an acknowledgement, so a report lost on the way is sent again.
-- The ZDMS16-2 module no longer answers routing-table requests (Zigbee2MQTT's network map shows
-  no routes from it): there is no room left in the current flash layout.
-- **Tuya TS110E** 2-gang dimmer (`_TZ3210_3mpwqzuu`, ZH-Z06): the Zigbee firmware gets a TS110E
+- Routing-table requests are answered (Zigbee2MQTT's network map shows the module's routes);
+  only the transition build between the two updates leaves that out.
+- Bound remotes: `remote_hold_like_wall_switch` and `remote_double_tap` per channel, and one
+  channel can follow the other's wall switch (`follow`): [FEATURES.md](FEATURES.md).
+- **Tuya TS110E** 2-gang dimmer (`_TZ3210_3mpwqzuu`, ZH-Z06): the Zigbee firmware has a TS110E
   build. That module keeps its factory dimmer chip; the Zigbee module does the fades, holds,
   curves, wall switches and gestures itself, so the dimmer works with the same settings as a
-  ZDMS16-2 with Open Dimmer, as far as that hardware allows.
+  ZDMS16-2 with Open Dimmer, as far as that hardware allows. Install:
+  [INSTALL-TS110E.md](INSTALL-TS110E.md).
 
-**Other modules (planned, untested):** the 1-channel AVATTO ZDMS16-1 needs only a board entry in
-the Zigbee firmware (the same board with one channel); a 1-channel TS110E needs code. Both wait
-for a test unit: reports from owners are welcome (see the README).
-
-**Later:** a larger flash layout for the ZDMS16-2 Zigbee module (256 KB instead of 208 KB for the
-firmware). This is a one-way move done with two updates in a row; it will be announced here with
-instructions before it is released.
+**Other modules (built, untested):** the 1-channel AVATTO ZDMS16-1 and the ZDMS16-2 names
+`_TZE204_fjms2pi9` / `_TZE284_fjms2pi9` are offered by the default OTA index
+([other-boards.md](other-boards.md)); three more two-channel TS110E names, the one-channel
+TS110E and the "klt" TS110E images only by the fork's experimental index
+([INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md)). No unit of any of them has been converted:
+reports from owners are welcome (see the README).
 
 ## Terms
 

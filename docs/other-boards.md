@@ -36,7 +36,7 @@ what is not, and what to check before you try.
 
 | Board | Tuya names (model `TS0601`) | Channels | Image | Status |
 |---|---|---|---|---|
-| AVATTO ZDMS16-2 | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | 2 | ZDMS16-2 | supported: see the [README](../README.md#requirements) |
+| AVATTO ZDMS16-2 | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | 2 | ZDMS16-2 | supported: see the [README](../README.md#supported-dimmers) |
 | AVATTO ZDMS16-2 | `_TZE204_fjms2pi9`, `_TZE284_fjms2pi9` | 2 | ZDMS16-2 (the same file) | **untested** |
 | AVATTO ZDMS16-1 (box label ZDMS16-Y1) | `_TZE284_nqqylykc`, `_TZE204_nqqylykc`, `_TZE204_5cuocqty`, `_TZE204_huu3td85`, `_TZE284_huu3td85`, `_TZE204_2cyb66xl` | 1 | ZDMS16-1 | **untested** |
 
@@ -91,6 +91,10 @@ Zigbee2MQTT shows no update for these names:
   takes them as channel 1. The ZDMS16-1 image has one channel and never sends them.
 - The `fjms2pi9`, `huu3td85` and `2cyb66xl` names are known from zigbee-herdsman-converters only;
   no Zigbee2MQTT database entry of them has been seen.
+- **The Zigbee module's flash size.** From 1.2.0 the firmware uses a 1 MB flash layout, and the
+  boards on this page get that build at once. Every ZDMS16-2 module opened so far has 1 MB of
+  flash. On a module with 512 KB the converted firmware does not start, and only a wired flash
+  brings the module back. Nothing in Zigbee2MQTT shows the flash size.
 
 ## Before you try
 
@@ -108,7 +112,7 @@ The same as step 1 of the [install guide](INSTALL.md#1-zigbee-firmware-over-the-
 OTA index and converter, restart, update, wait. Then:
 
 - When Zigbee2MQTT shows the model `TS0601-ZDMS16-1` (or `TS0601-ZDMS16-2`) and the build
-  `1.1.3-…`: **Interview**, then **Reconfigure** the device.
+  `1.2.0-…`: **Interview**, then **Reconfigure** the device.
 - If the module is still missing after ~10 minutes: Permit join (it then joins as a new device).
 - ✅ `mcu_firmware` shows "Tuya (stock)". The light works from Zigbee2MQTT and from the wall
   switch, with the factory dimming firmware.
