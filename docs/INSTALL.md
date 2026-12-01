@@ -17,6 +17,8 @@ its manufacturer name (**Zigbee Manufacturer**), and that name picks the guide.
   [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md).
 - **Already installed:** [UPDATING.md](UPDATING.md) for the ZDMS16-2,
   [later updates](INSTALL-TS110E.md#later-updates) for the TS110E.
+- **ZHA instead of Zigbee2MQTT:** only partly covered, and untested on hardware
+  ([what ZHA gets](../README.md#install)).
 - There is no way back to the stock firmware over the air.
 
 This page was the ZDMS16-2 guide until December 2026. What its links pointed to is now in
