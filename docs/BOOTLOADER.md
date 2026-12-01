@@ -5,7 +5,8 @@
 > [section 18](#18-the-hidden-flash-bootloader-v3). Sections 1 to 17 are the design of v2, which
 > v3 extends: where they say "today", 12 KB, 14 KB or v2, section 18 and
 > [STATUS.md](STATUS.md) give today's values (the "v1" of 2.1.x is gone). The current state, the
-> datapoints and the open items are in STATUS.md; installing is in [INSTALL.md](INSTALL.md).
+> datapoints and the open items are in STATUS.md; installing is in
+> [INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md) (the `INSTALL.md` of this record's text).
 
 Status: design, 2026-11-18, revised the same day after an adversarial review of this design
 (three reviewers), again after two factory-firmware compatibility reviews (section 15), and

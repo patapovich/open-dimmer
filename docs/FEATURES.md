@@ -3,7 +3,7 @@
 Everything the AVATTO ZDMS16-2 does with Open Dimmer and the fork's Zigbee firmware, and every
 setting Zigbee2MQTT shows for it, with its values and default. This page describes Open Dimmer
 **2.2.8** and the Zigbee firmware that carries it (build `1.2.0` and later). How to
-install: [INSTALL.md](INSTALL.md). The Tuya TS110E has the same settings without Open Dimmer:
+install: [INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md). The Tuya TS110E has the same settings without Open Dimmer:
 see the TS110E column of [At a glance](#at-a-glance).
 
 The names are Zigbee2MQTT's. A setting **per channel** exists once for each channel: Zigbee2MQTT
@@ -380,10 +380,10 @@ device instead of a group recalls that device's own scene (group 0).
 ## Updates and install
 
 - **Zigbee firmware**: over the air from Zigbee2MQTT, through the fork's OTA index and converter
-  ([INSTALL.md, step 1](INSTALL.md#1-zigbee-firmware-over-the-air)).
+  ([INSTALL-ZDMS16-2.md, step 1](INSTALL-ZDMS16-2.md#1-zigbee-firmware-over-the-air)).
 - **Open Dimmer install**: two wires soldered once from the Zigbee module to the dimmer chip;
   the Zigbee firmware then installs Open Dimmer by itself at the next power-up
-  ([INSTALL.md](INSTALL.md)). Without the wires: an SWD programmer
+  ([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md)). Without the wires: an SWD programmer
   ([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md)), for now only up to 2.2.6.
 - **Open Dimmer updates** come with the Zigbee firmware, which carries the newest release. The
   dimmer chip is updated while its light is off: 70 s after it was switched off (or after the
@@ -399,7 +399,7 @@ device instead of a group recalls that device's own scene (group 0).
   from Zigbee2MQTT ([UPDATING.md](UPDATING.md#bootloader-v3-for-228)).
 - **Button rescue**: hold the module button while the power comes, and the version the Zigbee
   firmware carries is installed if it differs from the one on the chip; with nothing to install
-  the light starts after ~30 s ([INSTALL.md](INSTALL.md#button-rescue)).
+  the light starts after ~30 s ([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md#button-rescue)).
 - **Link watchdog**: if the Zigbee firmware sends nothing for 30 minutes, the dimmer chip
   restarts and checks for a newer build: at most every ~4 hours, only after every channel has
   been off and no switch used for a minute. The light stays as it is.

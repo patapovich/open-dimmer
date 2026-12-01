@@ -108,7 +108,7 @@ All read-only, from Zigbee2MQTT:
 
 ## Converting
 
-The same as step 1 of the [install guide](INSTALL.md#1-zigbee-firmware-over-the-air): the fork's
+The same as step 1 of the [install guide](INSTALL-ZDMS16-2.md#1-zigbee-firmware-over-the-air): the fork's
 OTA index and converter, restart, update, wait. Then:
 
 - When Zigbee2MQTT shows the model `TS0601-ZDMS16-1` (or `TS0601-ZDMS16-2`) and the build
@@ -129,7 +129,7 @@ Untested. Run the converted module with its factory dimming firmware first, and 
 of Open Dimmer.
 
 - The install is the same: two wires from the Zigbee module's D3 and D7 to the CN2 pads
-  ([install guide, step 2](INSTALL.md#2-solder-two-wires)). Open the module and compare it with
+  ([install guide, step 2](INSTALL-ZDMS16-2.md#2-solder-two-wires)). Open the module and compare it with
   the [ZDMS16-2 photos](HARDWARE.md#the-board) first: the CN2 pads, the PY32F002A marking,
   and the empty Q2 pads.
 - The install checks the dimmer chip's identity (PY32F002A) and stops for any other chip.

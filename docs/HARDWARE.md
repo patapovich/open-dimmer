@@ -3,7 +3,7 @@
 The AVATTO ZDMS16-2 comes under three Tuya names: `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc` and
 `_TZE204_o9gyszw2` (model `TS0601`; Zigbee2MQTT shows all three as AVATTO ZDMS16-2). All three
 are one board, **MK-WC1H16A-A V1.1 20230823**, and take the same firmware and the same install
-([INSTALL.md](INSTALL.md)). This page shows the board and its pins, and what differs between the
+([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md)). This page shows the board and its pins, and what differs between the
 names from the factory.
 
 Other AVATTO names: [other-boards.md](other-boards.md). The Tuya TS110E is another board:
@@ -51,7 +51,7 @@ the PY32F002AF15P datasheet.
 Riser header pin 1 is the end away from the button (top view).
 
 The Zigbee module's pads from the front. The two-wire install uses D3 and D7
-([INSTALL.md, step 2](INSTALL.md#2-solder-two-wires)); SWS and RST are for
+([INSTALL-ZDMS16-2.md, step 2](INSTALL-ZDMS16-2.md#2-solder-two-wires)); SWS and RST are for
 [reading the module's flash](#reading-the-zigbee-modules-flash).
 
 ![ZTU pads, with the wiring of a flash read over SWS](img/o9gyszw2-ztu-pads-dump.jpg)

@@ -1,7 +1,7 @@
 # Updating an AVATTO ZDMS16-2
 
 For a module that already runs the fork's Zigbee firmware. A new install:
-[INSTALL.md](INSTALL.md). The Tuya TS110E: [INSTALL-TS110E.md](INSTALL-TS110E.md#later-updates).
+[INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md). The Tuya TS110E: [INSTALL-TS110E.md](INSTALL-TS110E.md#later-updates).
 
 - [A normal update](#a-normal-update)
 - [Two updates to 1.2.0](#two-updates-to-120): from a Zigbee firmware build before 1.2.0
@@ -80,7 +80,7 @@ the two wires. A module whose Open Dimmer was installed by a Zigbee firmware bui
    fetches 2.2.8 at once (no power cycle), and `mcu_version` shows 2.2.8 a minute later.
 
 Until then the module works as before on its version. One limit: the repair after failed starts
-and the [button rescue](INSTALL.md#button-rescue) cannot install the 2.2.8 the Zigbee firmware
+and the [button rescue](INSTALL-ZDMS16-2.md#button-rescue) cannot install the 2.2.8 the Zigbee firmware
 carries (it is too large for v2).
 
 A module installed with an SWD programmer and no wires stays on its version for now: the

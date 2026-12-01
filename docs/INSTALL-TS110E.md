@@ -9,7 +9,7 @@ solder:** one update over the air from Zigbee2MQTT, with the module where it is.
 
 The dimmer chip keeps its factory firmware. Open Dimmer's fades, curves and switch handling run in
 the Zigbee module, which is the only part that gets new firmware. The AVATTO ZDMS16-2 has a guide
-of its own: [INSTALL.md](INSTALL.md).
+of its own: [INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md).
 
 ## Before you start
 

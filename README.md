@@ -91,7 +91,7 @@ You need **Zigbee2MQTT** with the dimmer paired.
 
 - **Tuya TS110E:** over the air, nothing to open: **[docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)**
 - **AVATTO ZDMS16-2:** over the air, then two wires soldered once:
-  **[docs/INSTALL.md](docs/INSTALL.md)**. Later updates: [docs/UPDATING.md](docs/UPDATING.md)
+  **[docs/INSTALL-ZDMS16-2.md](docs/INSTALL-ZDMS16-2.md)**. Later updates: [docs/UPDATING.md](docs/UPDATING.md)
 - **Experimental TS110E names:** [docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)
 - **Untested AVATTO names:** [docs/other-boards.md](docs/other-boards.md)
 

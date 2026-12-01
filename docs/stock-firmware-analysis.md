@@ -18,7 +18,7 @@ This page is a dated log: later entries correct earlier ones. In short:
 - **Pins.** PA4 zero cross, PA0 / PA1 gate drive, PB1 / PB2 wall switches S1 / S2, PA6 module
   button, PA5 LED (active low), PA2 / PA3 UART to the radio module.
 - **The remote ISP ideas were not built.** Open Dimmer has its own bootloader instead, written
-  once over SWD: by the Zigbee module through two wires ([INSTALL.md](INSTALL.md)) or by a
+  once over SWD: by the Zigbee module through two wires ([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md)) or by a
   programmer.
 
 ## Option bytes

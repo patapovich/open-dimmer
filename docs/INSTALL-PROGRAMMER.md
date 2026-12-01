@@ -1,6 +1,6 @@
 # Installing Open Dimmer with an SWD programmer
 
-The alternative to the [two-wire install](INSTALL.md), with no soldering: an SWD programmer
+The alternative to the [two-wire install](INSTALL-ZDMS16-2.md), with no soldering: an SWD programmer
 (e.g. ST-Link or a Raspberry Pi Pico) with its clip pressed onto the SWD pads of the **dimmer
 chip** (PY32) installs Open Dimmer in one contact. The **Zigbee module** (ZTU) is the small
 board with the antenna.
@@ -36,7 +36,7 @@ board with the antenna.
 
 ## 1. Zigbee firmware
 
-Do [step 1 of INSTALL.md](INSTALL.md#1-zigbee-firmware-over-the-air) first.
+Do [step 1 of INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md#1-zigbee-firmware-over-the-air) first.
 
 ✅ `mcu_firmware` shows "Tuya (stock)".
 
@@ -95,7 +95,7 @@ only re-flashes and keeps the settings. `IMAGE=release:vX.Y.Z` picks a release; 
 > cannot write such a release yet: it stops with "has no full image". Install 2.2.6 as above.
 > The module then keeps bootloader v2 and stays on 2.2.6, also when the Zigbee firmware carries
 > a newer version; run the script again once it writes v3 (the settings stay). With the
-> [two wires](INSTALL.md) instead, the Zigbee firmware writes v3 itself.
+> [two wires](INSTALL-ZDMS16-2.md) instead, the Zigbee firmware writes v3 itself.
 
 > [!IMPORTANT]
 > The step after `option bytes: protection off ...` has not run on a stock module yet. If no

@@ -2,7 +2,7 @@
 
 The state of the project for contributors: what is released and tested, the datapoints, how to
 build and release, and what is open. Users start from the [README](../README.md) and the
-[install guide](INSTALL.md). What the dimmer does, setting by setting, is in
+[install guides](INSTALL.md). What the dimmer does, setting by setting, is in
 [FEATURES.md](FEATURES.md).
 
 Last updated: 2026-12-01.
