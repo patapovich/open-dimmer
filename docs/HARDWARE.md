@@ -6,7 +6,7 @@ are one board, **MK-WC1H16A-A V1.1 20230823**, and take the same firmware and th
 ([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md)). This page shows the board and its pins, and what differs between the
 names from the factory.
 
-Other AVATTO names: [other-boards.md](other-boards.md). The Tuya TS110E is another board:
+Other AVATTO names, untested: [INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md). The Tuya TS110E is another board:
 [INSTALL-TS110E.md](INSTALL-TS110E.md).
 
 > [!CAUTION]

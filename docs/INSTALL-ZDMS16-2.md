@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > A **ZDMS16-1** (1 channel) or a ZDMS16-2 that pairs as `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`
-> is untested: read [other-boards.md](other-boards.md) before step 1.
+> is untested: read [INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md) before step 1.
 
 1. [Zigbee firmware over the air](#1-zigbee-firmware-over-the-air), from Zigbee2MQTT.
 2. [Two wires](#2-solder-two-wires) soldered inside the module.
@@ -59,7 +59,7 @@ The module stays closed and keeps working with its stock dimmer firmware.
    > [!IMPORTANT]
    > **One-way, and offered to every dimmer of the fork.** With the index and the converter,
    > Zigbee2MQTT shows the conversion as an ordinary update for each of them in the network: also
-   > a ZDMS16-1 or a `fjms2pi9` module (untested: [other-boards.md](other-boards.md) first) and a
+   > a ZDMS16-1 or a `fjms2pi9` module (untested: [INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md) first) and a
    > Tuya TS110E `_TZ3210_3mpwqzuu` ([INSTALL-TS110E.md](INSTALL-TS110E.md)). Start it only on
    > the module you mean to convert.
 5. **Wait.** The module can be away up to ~6 minutes with its LED dark; leave the power on. It

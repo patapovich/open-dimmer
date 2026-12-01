@@ -28,7 +28,7 @@ carries Open Dimmer 2.2.8). The full list: the fork's
   network commands are repaired, the module restarts after it has left a network) and fixes
   from the newer Telink Zigbee SDK.
 - Built but untested, for owners who want to try: the 1-channel ZDMS16-1 and the `fjms2pi9`
-  names ([docs/other-boards.md](docs/other-boards.md)), and more TS110E names through an opt-in
+  names ([docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md)), and more TS110E names through an opt-in
   index ([docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)). Reports:
   [issue #2](https://github.com/patapovich/open-dimmer/issues/2).
 - Docs: an install guide per dimmer, [docs/UPDATING.md](docs/UPDATING.md) for updates, and

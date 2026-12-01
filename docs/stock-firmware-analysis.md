@@ -156,6 +156,20 @@ Dimming engine (the reference for Open Dimmer):
   6 countdown, 14 power-on behaviour. Channel struct 0x20000274 + 16·ch (current +4,
   target +6, step +8, flags +9..+0xC); settings 0x200002A5 + 10·ch.
 
+## The WiFi firmware is a 1-channel build (2026-11-17)
+Static analysis of the same dump. The code has 2-channel arrays, but only channel 0 is used:
+- The DP write handler 0x08003A04 and the DP report builder 0x08003CDC set the channel index to
+  0 and never change it. DPs 7..12 run the code of DPs 1..6: on this build they read and write
+  channel 0.
+- The key reader 0x08002574 reads only index 0 (PB1) and index 2 (PA6): S2 (PB2) is never
+  scanned. `main` forces channel 1 off at boot (0x08002AF6).
+- Only channel 0 is driven: TIM1_CH4 = PA1. TIM1_CH3 = PA0 stays at compare 0, and the board has
+  no Q2 ("Power stage" below).
+
+So one board and one code base serve one and two channels. Open Dimmer's pin map
+(`src/board.h`) comes from this 1-channel firmware and runs on the 2-channel ZDMS16-2: what
+[INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md) builds on for the Zigbee 1-channel ZDMS16-1.
+
 ## 0x0C probe, wrong PID (spare, fw 1.1.3-5a7cbaa9, 2026-11-16 23:52)
 - Sent 0x0C {PID "xxxxxxxx", version 0x48, size 1024, crc 0} through diag attribute 0xff4e.
 - No answer at all in 40 s: no 0x0C reply (doc says 0x00/0x01), no 0x0D block request,
@@ -297,6 +311,10 @@ user option byte 0xF0):
   220 ms after power-up.
 - Same Tuya MCU SDK base as the WiFi dump (DMS16-W1 1.0.3), as a real 2-channel build. It has no
   MCU OTA commands (0x0C–0x0E) either: 1.0.13 cannot be updated over Zigbee.
+- Its answer to the product query holds the product key `o9gyszw2` (`{"p":"o9gyszw2",...}`): the
+  module's Tuya name is the Zigbee firmware's prefix plus the key the dimmer chip reports
+  (`_TZE204_` + `o9gyszw2`). The name records in a stock `_TZE284_jtbgusdc` module's Zigbee flash
+  fit the same rule. Another name on the same box is another build of this firmware.
 - The system ROM's CRC differs from the `jtbgusdc` chips' (0x62889B8E vs 0xA52232EA) with the
   same debug port, CPUID and IDCODE; the install and the bootloader write worked on it.
 - The install: the fork's builds from the 2.2.8 release (2026-11-24) on take this chip too. An

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For the names the docs list as **untested** ([other-boards.md](https://github.com/patapovich/open-dimmer/blob/main/docs/other-boards.md))
+        For the names the docs list as **untested** ([INSTALL-ZDMS16-UNTESTED.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-ZDMS16-UNTESTED.md))
         or **experimental** ([INSTALL-EXPERIMENTAL.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-EXPERIMENTAL.md)).
         A report turns a name into a tested one. Photos of an opened unit are worth a report on
         their own, also without a conversion.

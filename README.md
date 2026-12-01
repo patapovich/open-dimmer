@@ -54,12 +54,15 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 Tested at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The ZDMS16-2 board,
 its pins and what differs between its three names: [docs/HARDWARE.md](docs/HARDWARE.md).
 
-**Untested** (most likely the same board, but no unit has been converted). Zigbee2MQTT offers
-them the update by itself: read [docs/other-boards.md](docs/other-boards.md) first.
+**Untested, reports wanted.** Most likely the same board: the 1-channel Wi-Fi twin is the
+ZDMS16-2's board with one channel fitted, and its dimmer firmware uses the same pins. No unit has
+been converted yet, and Zigbee2MQTT offers them the update by itself. The evidence, the checks
+and the steps are in **[docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md)**.
+One report makes a name a supported one.
 
 - AVATTO ZDMS16-1, one channel: `_TZE284_nqqylykc`, `_TZE204_nqqylykc`, `_TZE204_5cuocqty`,
   `_TZE204_huu3td85`, `_TZE284_huu3td85`, `_TZE204_2cyb66xl`
-- AVATTO ZDMS16-2: `_TZE204_fjms2pi9`, `_TZE284_fjms2pi9`
+- AVATTO ZDMS16-2 under another name: `_TZE204_fjms2pi9`, `_TZE284_fjms2pi9`
 
 **Experimental** (never converted, never opened; only in an opt-in update index):
 [docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)
@@ -73,9 +76,10 @@ them the update by itself: read [docs/other-boards.md](docs/other-boards.md) fir
 **Not supported:** modules that pair as `_TZE28C1000000_…` (a newer Tuya firmware: do not convert
 them) and modules with a Silicon Labs radio (for example the Tuya TS110F).
 
-Have an untested or experimental one? [Open an issue](https://github.com/patapovich/open-dimmer/issues)
-with what Zigbee2MQTT shows for it and photos of both sides of the board. A conversion cannot be
-undone over the air.
+Have an untested or experimental one? Try it and fill in the
+[board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml):
+worked or not, both help, and photos of an opened module are worth a report on their own. A
+conversion cannot be undone over the air.
 
 ## Stock firmware vs Open Dimmer
 
@@ -97,7 +101,8 @@ shows for the dimmer: [docs/INSTALL.md](docs/INSTALL.md).
 - **AVATTO ZDMS16-2:** over the air, then two wires soldered once:
   **[docs/INSTALL-ZDMS16-2.md](docs/INSTALL-ZDMS16-2.md)**. Later updates: [docs/UPDATING.md](docs/UPDATING.md)
 - **Experimental TS110E names:** [docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)
-- **Untested AVATTO names:** [docs/other-boards.md](docs/other-boards.md)
+- **AVATTO ZDMS16-1 and other untested AVATTO names:**
+  [docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md)
 
 There is no way back to the stock firmware over the air.
 

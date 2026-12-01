@@ -11,7 +11,7 @@ update only from an index you choose yourself.
 > the conversion or, for the "klt" names, of Tuya's public stock image (nobody has tried that).
 
 The tested TS110E has a guide of its own: [INSTALL-TS110E.md](INSTALL-TS110E.md). Untested AVATTO
-names (ZDMS16-1 and others): [other-boards.md](other-boards.md).
+names (ZDMS16-1 and others): [INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md).
 
 ## The names
 
