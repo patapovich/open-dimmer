@@ -99,15 +99,16 @@ for the dimmer tells which guide is yours: [docs/INSTALL.md](docs/INSTALL.md).
 
 There is no way back to the stock firmware over the air.
 
-**ZHA** (Home Assistant's own Zigbee integration) gets only a part of this, and nobody has run
-a dimmer under it on hardware yet. With the
-[quirk file](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zha), ZHA
-shows each channel as a light with min / max level, on level, start-up level and behaviour and
-the wall switch type. It has none of the Open Dimmer settings, no double tap, triple tap or
-hold actions, and no `mcu_flasher`: on a ZDMS16, Open Dimmer is installed through Zigbee2MQTT
-or with an [SWD programmer](docs/INSTALL-PROGRAMMER.md). That much is checked in software, with
-ZHA itself in front of the Zigbee firmware. If you try it on a dimmer,
-[tell how it went](https://github.com/patapovich/open-dimmer/issues).
+**ZHA** (Home Assistant's own Zigbee integration) has a
+[quirk file](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zha), but
+nobody has run a dimmer under it on hardware yet. With the quirk, ZHA shows each channel as a
+light, the Open Dimmer settings as settings of the device, and the wall switch's single,
+double and triple press, hold and release as events and device triggers. It has no
+`mcu_flasher` and no custom curve table: on a ZDMS16, Open Dimmer is installed through
+Zigbee2MQTT or with an [SWD programmer](docs/INSTALL-PROGRAMMER.md). All of it is checked in
+software, with ZHA itself in front of the Zigbee firmware and a model of Open Dimmer behind it
+([the list](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#dimmers-under-zha)).
+If you try it on a dimmer, [tell how it went](https://github.com/patapovich/open-dimmer/issues).
 
 ## How it works
 

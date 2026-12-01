@@ -17,7 +17,8 @@ its manufacturer name (**Zigbee Manufacturer**), and that name picks the guide.
   [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md).
 - **Already installed:** [UPDATING.md](UPDATING.md) for the ZDMS16-2,
   [later updates](INSTALL-TS110E.md#later-updates) for the TS110E.
-- **ZHA instead of Zigbee2MQTT:** only partly covered, and untested on hardware
+- **ZHA instead of Zigbee2MQTT:** the settings and the wall switch events are there, the
+  install of Open Dimmer is not, and nothing is tested on hardware
   ([what ZHA gets](../README.md#install)).
 - There is no way back to the stock firmware over the air.
 
