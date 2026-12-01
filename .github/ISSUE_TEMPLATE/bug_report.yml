@@ -1,0 +1,63 @@
+name: Bug report
+description: A converted dimmer does not behave as the docs say
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. The values asked here are on the device's page in Zigbee2MQTT
+        (**About** and **Exposes** tabs). Reports of an untested or experimental name go into the
+        other form, "Board report".
+  - type: dropdown
+    id: dimmer
+    attributes:
+      label: Dimmer
+      options:
+        - AVATTO ZDMS16-2
+        - Tuya TS110E 2-gang (_TZ3210_3mpwqzuu)
+        - Another name (untested or experimental)
+    validations:
+      required: true
+  - type: input
+    id: tuya_name
+    attributes:
+      label: Tuya manufacturer name
+      description: The name the module had on the stock firmware, for example `_TZE284_jtbgusdc`.
+    validations:
+      required: true
+  - type: input
+    id: zigbee_build
+    attributes:
+      label: Zigbee firmware build
+      description: The build Zigbee2MQTT shows for the device, for example `1.2.0-…`.
+    validations:
+      required: true
+  - type: input
+    id: mcu
+    attributes:
+      label: mcu_version and mcu_build
+      description: ZDMS16 only, from the Exposes tab, for example `2.2.8` and `1300`. Leave empty for a TS110E.
+  - type: input
+    id: z2m
+    attributes:
+      label: Zigbee2MQTT version
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what the light or the switch did, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Lamp and switch
+      description: >-
+        The lamp (type, watts, dimmable or not), the wall switch (push button or rocker) and the
+        settings you changed from the defaults (`switch_type`, min / max level, curve).
+  - type: textarea
+    id: log
+    attributes:
+      label: Zigbee2MQTT log
+      description: The lines around the moment it happened, if there are any. Remove your network key if a line shows it.
+      render: text

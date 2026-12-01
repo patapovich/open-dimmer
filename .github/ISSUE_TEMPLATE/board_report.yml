@@ -1,0 +1,61 @@
+name: Board report
+description: You tried (or looked at) an untested or experimental name. Worked or not, both help
+title: "Board report: "
+labels: ["board report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the names the docs list as **untested** ([other-boards.md](https://github.com/patapovich/open-dimmer/blob/main/docs/other-boards.md))
+        or **experimental** ([INSTALL-EXPERIMENTAL.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-EXPERIMENTAL.md)).
+        A report turns a name into a tested one. Photos of an opened unit are worth a report on
+        their own, also without a conversion.
+  - type: input
+    id: tuya_name
+    attributes:
+      label: Tuya manufacturer name
+      description: As Zigbee2MQTT shows it on the stock firmware, for example `_TZ3210_tkkb1ym8`.
+    validations:
+      required: true
+  - type: input
+    id: sold_as
+    attributes:
+      label: Sold as
+      description: Brand and model on the box or the listing.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Not converted, checks or photos only
+        - Converted, everything works
+        - Converted, works with problems
+        - Converted, does not work
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: Before the conversion
+      description: >-
+        What Zigbee2MQTT showed for the stock device: model, `appVersion`, the endpoints and the
+        input clusters of endpoint 1 (the checks of the guide for your name).
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: After the conversion
+      description: >-
+        The model and build Zigbee2MQTT shows now, whether the module stayed in the network, and
+        what works: each light, each wall switch input, dimming, the module's button and LED.
+  - type: input
+    id: flash
+    attributes:
+      label: Flash size check (ZDMS16 names)
+      description: The answer to the `genBasic` 65365 read after the conversion, if you made it (the guide shows how).
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos
+      description: Both sides of every board of the opened unit (mains disconnected). Drag the pictures here.
