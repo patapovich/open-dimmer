@@ -11,8 +11,12 @@ brightness, from the minimum to the maximum.
 
 ## What you need
 
-- Open Dimmer 2.2.8 or later on the dimmer, the Zigbee firmware and converter that come with it
-  (Zigbee2MQTT then shows `custom_curve` and the `custom` choice of `dimming_curve`).
+- An AVATTO ZDMS16-2 with Open Dimmer 2.2.8 or later, and the Zigbee firmware and converter of
+  that release or later (Zigbee2MQTT then shows `custom_curve` and the `custom` choice of
+  `dimming_curve`). The Tuya TS110E has the same two settings from Zigbee firmware 1.2.0 on;
+  the tool has not been run on one.
+- `tools/custom_curve.py` from this repository, on a computer that reaches Home Assistant or
+  the MQTT broker.
 - Something that measures light:
   - an **illuminance sensor** in Zigbee2MQTT (a motion or presence sensor with `illuminance`),
     put right next to the lamp, facing it; or
@@ -33,9 +37,10 @@ HA_TOKEN=... python3 tools/custom_curve.py --ha http://homeassistant.local:8123 
     --device bedroom-dimmer --channel l1 --sensor bedroom-presence --save bedroom.json --apply
 ```
 
-It measures 14 levels with the linear curve, each switched on from dark (4 to 5 minutes; the tool prints its estimate), puts
-the lamp's curve back, computes the custom curve, writes it and selects it. Without `--apply` it
-only prints the curve; `--load bedroom.json` computes it again from a saved measurement.
+It measures 14 levels with the linear curve, each switched on from dark (4 to 5 minutes; the
+tool prints its estimate), puts the lamp's curve back, computes the 17 points of the custom
+curve from them, writes the curve and selects it. Without `--apply` it only prints the curve;
+`--load bedroom.json` computes it again from a saved measurement.
 
 With a light meter instead of a sensor:
 
@@ -44,7 +49,9 @@ HA_TOKEN=... python3 tools/custom_curve.py --ha http://homeassistant.local:8123 
     --device bedroom-dimmer --channel l1 --manual --hold 6 --apply
 ```
 
-## The hold speed
+`--hold` is the time in seconds the lamp stays at each level before the reading (default 12).
+
+## The wall switch's hold with a custom curve
 
 The wall switch's hold slows down near the minimum by `hold_slow_zone` (a share of the range):
 made for the built-in curves, whose bottom changes fast. With a custom curve every step is

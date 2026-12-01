@@ -6,8 +6,9 @@ body:
     attributes:
       value: |
         Thanks for the report. The values asked here are on the device's page in Zigbee2MQTT
-        (**About** and **Exposes** tabs). Reports of an untested or experimental name go into the
-        other form, "Board report".
+        (**About** and **Exposes** tabs). The first report on an untested or experimental name,
+        converted or not, goes into the other form, "Board report". A bug on one that already runs
+        this firmware can be filed here.
   - type: dropdown
     id: dimmer
     attributes:
@@ -22,7 +23,7 @@ body:
     id: tuya_name
     attributes:
       label: Tuya manufacturer name
-      description: The name the module had on the stock firmware, for example `_TZE284_jtbgusdc`.
+      description: The name the module had on the stock firmware, for example `_TZE284_jtbgusdc`. After the conversion `factory_identity` on the Exposes tab shows it.
     validations:
       required: true
   - type: input
@@ -36,7 +37,7 @@ body:
     id: mcu
     attributes:
       label: mcu_version and mcu_build
-      description: ZDMS16 only, from the Exposes tab, for example `2.2.8` and `1300`. Leave empty for a TS110E.
+      description: ZDMS16 only, from the Exposes tab, for example `2.2.8` and `1300`. On a TS110E leave it empty.
   - type: input
     id: z2m
     attributes:

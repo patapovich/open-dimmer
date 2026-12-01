@@ -8,8 +8,8 @@ body:
       value: |
         For the names the docs list as **untested** ([INSTALL-ZDMS16-UNTESTED.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-ZDMS16-UNTESTED.md))
         or **experimental** ([INSTALL-TS110E-EXPERIMENTAL.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-TS110E-EXPERIMENTAL.md)).
-        A report turns a name into a tested one. Photos of an opened unit are worth a report on
-        their own, also without a conversion.
+        Every report helps, worked or not: one report that it worked makes a name a tested one.
+        Photos of an opened module are worth a report on their own, also without a conversion.
   - type: input
     id: tuya_name
     attributes:
@@ -36,10 +36,11 @@ body:
   - type: textarea
     id: before
     attributes:
-      label: Before the conversion
+      label: The stock device in Zigbee2MQTT
       description: >-
-        What Zigbee2MQTT showed for the stock device: model, `appVersion`, the endpoints and the
-        input clusters of endpoint 1 (the checks of the guide for your name).
+        What Zigbee2MQTT showed before the conversion: the Zigbee model, `appVersion`, the endpoints
+        and the input clusters of endpoint 1 (the checks of the guide for your name). Write a dash
+        if the module was never paired on the stock firmware.
     validations:
       required: true
   - type: textarea
@@ -47,7 +48,7 @@ body:
     attributes:
       label: After the conversion
       description: >-
-        The model and build Zigbee2MQTT shows now, whether the module stayed in the network, and
+        The Zigbee model and build Zigbee2MQTT shows now, whether the module stayed in the network, and
         what works: each light, each wall switch input, dimming, the module's button and LED.
   - type: input
     id: flash
@@ -58,4 +59,4 @@ body:
     id: photos
     attributes:
       label: Photos
-      description: Both sides of every board of the opened unit (mains disconnected). Drag the pictures here.
+      description: Both sides of every board of the opened module (all mains wires disconnected). Drag the pictures here.

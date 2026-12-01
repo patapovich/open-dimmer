@@ -1,38 +1,39 @@
 # Installing Open Dimmer with an SWD programmer
 
-The alternative to the [two-wire install](INSTALL-ZDMS16-2.md), with no soldering: an SWD programmer
-(e.g. ST-Link or a Raspberry Pi Pico) with its clip pressed onto the SWD pads of the **dimmer
-chip** (PY32) installs Open Dimmer in one contact. The **Zigbee module** (ZTU) is the small
-board with the antenna.
+For the AVATTO ZDMS16-2: the alternative to the [two-wire install](INSTALL-ZDMS16-2.md), with
+no soldering. An SWD programmer (tested: a Raspberry Pi Pico) with a clip pressed onto CN2, the
+SWD pads of the **dimmer chip** (a PY32F002A), installs Open Dimmer in one contact. The
+**Zigbee module** (a Tuya ZTU) is the small board with the antenna.
+
+The last part of the install script has not yet run on a module with the stock dimmer
+firmware: read the note in [step 3](#3-install) before you start.
 
 1. [Zigbee firmware](#1-zigbee-firmware) over the air, from Zigbee2MQTT.
 2. [Set up the PC](#2-set-up-the-pc), once.
 3. [Install](#3-install) with the programmer.
 4. [Close and power on](#4-close-and-power-on).
 
-> [!CAUTION]
-> **Never on the mains.** The programmer powers the module: all mains wires stay disconnected
-> throughout. An install that stopped before **DONE** can leave the dimmer blank: never connect
-> such a module to the mains, run the install again instead.
-
-> [!NOTE]
-> Open Dimmer replaces the stock dimmer firmware for good. **Settings go back to defaults:**
-> min 20 %, max 100 %, switch type toggle, power-on off. Note yours before you start.
-
 ## Before you start
 
 - [ ] Zigbee2MQTT, with the dimmer paired
-- [ ] an SWD programmer, a clip and a Linux PC, as below
+- [ ] **an SWD programmer** (also called a debug probe) with a 3.3 V output. Tested: a
+      Raspberry Pi Pico with [debugprobe](https://github.com/raspberrypi/debugprobe)
+      (`PROBE=cmsis-dap`, the default). Untested but known to pyOCD: ST-Link V2
+      (`PROBE=stlink`), J-Link (`PROBE=jlink`, needs a separate 3.3 V supply)
+- [ ] **a clip or pogo fixture** for the four CN2 pads (pitch most likely 2.0 mm). Wires held
+      by hand make the contact unreliable
+- [ ] **a Linux PC** with Python 3
 
-### What you need
+> [!CAUTION]
+> **Never on the mains.** The board is not isolated from the mains, and the programmer powers
+> it: all mains wires stay disconnected from opening the module in step 3 until it is closed in
+> step 4. An install that stopped before **DONE** can leave the dimmer chip blank: never
+> connect such a module to the mains, run the install again instead.
 
-- **An SWD programmer** (also called a debug probe) with a 3.3 V output. Tested: Raspberry Pi Pico with
-  [debugprobe](https://github.com/raspberrypi/debugprobe) (`PROBE=cmsis-dap`, the default).
-  Untested but known to pyOCD: ST-Link V2 (`PROBE=stlink`), J-Link (`PROBE=jlink`, needs a
-  separate 3.3 V supply).
-- **A clip or pogo fixture** for the four CN2 pads (pitch most likely 2.0 mm). Wires held by
-  hand make the contact unreliable.
-- **A Linux PC** with Python 3.
+> [!IMPORTANT]
+> Open Dimmer replaces the stock dimmer firmware for good. **The settings go back to
+> defaults:** `min_level` 51 (20 %), `max_level` 254 (100 %), `switch_type` `toggle`,
+> `power_on_behavior` `off`. Note yours before you start.
 
 ## 1. Zigbee firmware
 
@@ -63,21 +64,28 @@ and the script asks for that.
 ## 3. Install
 
 1. **Mains off:** disconnect all mains wires, then open the module.
-2. **Make room:** bend the Zigbee module carefully aside to reach CN2. It does not need to be
-   desoldered.
+2. **Make room:** bend the Zigbee module carefully aside to reach CN2, the row of four pads
+   next to the dimmer chip on the main board. The Zigbee module does not need to be desoldered.
+   The row at the board's edge (CN3) is the Zigbee module's header, not for SWD.
 3. **Wire the clip to the programmer:**
 
-   | CN2 pad | Signal | PY32 pin | Pico |
+   | CN2 pad | Signal | Dimmer chip pin | Pico |
    |---|---|---|---|
    | 1 | **SWD** (SWDIO) | 2, PA13 | GP3 |
    | 2 | **SWC** (SWCLK) | 3, PA14 | GP2 |
    | 3 | **GND** | 1 | GND |
    | 4 | **VCC** 3.3 V | 20 | 3V3 OUT |
 
-   ![The board: CN2 next to the PY32](img/board-cn2-elektroda.png)
+   ![The main board: CN2 next to the dimmer chip](img/board-cn2-elektroda.png)
 
-   CN2 is the row of four pads next to the dimmer chip. The row at the board's edge (CN3) is the
-   radio header, not for SWD.
+   *The picture shows the 1-channel Wi-Fi version of this board: on a ZDMS16-2 the empty
+   position Q2 holds the second channel's MOSFET. CN2 and the dimmer chip are the same.*
+
+   > [!IMPORTANT]
+   > **Not yet run on a module with the stock dimmer firmware:** the part of the script after
+   > its line `option bytes: protection off ...`. If no `after reload: OPTR=` line appears
+   > within 20 s of that line, lift the clip and press it on again (the script waits 60 s);
+   > never earlier. If the script stops before **DONE**, run it again.
 4. **Start the install:**
 
    ```
@@ -85,11 +93,12 @@ and the script asks for that.
    IMAGE=release FREQ=400000 tools/swd/install.sh
    ```
 
+   With another programmer, put `PROBE=stlink` or `PROBE=jlink` in front.
 5. **When it beeps,** press the clip onto CN2 and hold it there until it says **DONE**
    (about half a minute).
 
 The script downloads the newest release and checks it against the release's `SHA256SUMS`, then
-removes the read protection (which erases the stock firmware), writes the bootloader and Open
+removes the read protection (which erases the stock dimmer firmware), writes the bootloader and Open
 Dimmer, reads them back and starts the firmware. On a module that already runs Open Dimmer it
 only re-flashes and keeps the settings; that is also how a module installed with an earlier
 version of this script (bootloader v2, Open Dimmer 2.2.6) gets bootloader v3 and the newest
@@ -103,29 +112,24 @@ release. `IMAGE=release:vX.Y.Z` picks a release.
 > `IMAGE=release:v2.2.6`, the last release that needs no hidden flash. Such a module stays on
 > 2.2.6.
 
-> [!IMPORTANT]
-> The step after `option bytes: protection off ...` has not run on a stock module yet. If no
-> `after reload: OPTR=` line appears within 20 s, lift the clip and press it on again (the
-> script waits 60 s); never earlier. If the script stops before **DONE**, run it again.
-
 ## 4. Close and power on
 
 1. Take the clip off, bend the Zigbee module back, close the module, reconnect it and switch
    the mains on.
 2. **Reconfigure** the device in Zigbee2MQTT.
-3. Set your settings again. A push button needs switch type **momentary**.
+3. Set your settings again. A push button needs `switch_type` `momentary`.
 
-✅ `mcu_firmware` shows "Open Dimmer". If not: switch the module off and on, wait ~30 s and
-Reconfigure again.
+✅ `mcu_firmware` shows "Open Dimmer". If not: switch the module's power off for a few seconds
+and on again, wait ~30 s and **Reconfigure** again.
 
 ## By hand
 
 <details>
 <summary>The same steps one by one (in <code>~/open-dimmer</code>)</summary>
 
-1. **Read protection off** (erases the stock firmware): run `fw/tools/swd/rdp0_unlock.sh` and
+1. **Read protection off** (erases the stock dimmer firmware): run `fw/tools/swd/rdp0_unlock.sh` and
    power-cycle the module's VCC while it tries to attach (90 s), then power-cycle it again.
-   "No ACK" means no contact. Alternative: BOOT0 (PY32 pin 5) to 3.3 V before power-up,
+   "No ACK" means no contact. Alternative: BOOT0 (pin 5 of the dimmer chip) to 3.3 V before power-up,
    removed before closing.
 2. **Brown-out reset** (recommended), then power-cycle (OPTR reads `0x...f9aa`):
 
@@ -146,13 +150,17 @@ Never flash a `SIM=1` build to a module that goes back on the mains.
 
 ## Notes
 
-- The bootloader written here installs every later update and stays on the module; it is
-  written only over SWD. Health DP 136 reports its checksum; the release notes give the
+- The bootloader written here installs every later update and stays on the dimmer chip. A
+  bootloader is never part of an update: it is written only over SWD, with a programmer or
+  through the two wires. Health DP 136 reports its checksum; the release notes give the
   expected value.
-- After three starts in a row that failed, the bootloader waits 30 s before each start and
-  reinstalls the version the Zigbee firmware carries, if it fits: a bootloader v2 (written by
-  this script when it installed 2.2.6) cannot take 2.2.8 or later, so such a module is repaired
-  with this script, which gives it v3.
+- After three failed starts in a row, the bootloader waits 30 s before each start and installs
+  another image the Zigbee firmware carries (an older one too), if it fits: a bootloader v2
+  (written by this script when it installed 2.2.6) cannot take 2.2.8 or later, so such a module
+  is repaired with this script, which gives it v3.
+- If Open Dimmer was installed before step 1, the module is safe and the wall switch works, but
+  there is no Zigbee control and there are no updates until step 1 is done. Do not re-pair or
+  reset the module before step 1.
 - Photos of the board and its pins: [HARDWARE.md](HARDWARE.md).
 - Picture credits: the board picture is by divadiow
   ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html)), not

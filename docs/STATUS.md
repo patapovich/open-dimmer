@@ -14,11 +14,25 @@ Last updated: 2026-12-01.
 
 ## Contents
 
-- [At a glance](#at-a-glance)
 - [Terms](#terms)
+- [At a glance](#at-a-glance)
 - [Datapoints](#datapoints)
 - [Development](#development)
 - [Open items](#open-items)
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Module | the whole dimmer, as it sits in the wall box |
+| Dimmer chip, MCU | the PY32F002A on the main board; runs Open Dimmer |
+| Zigbee module, ZTU | the Tuya ZTU (TLSR8258) radio module; runs the Zigbee firmware (the fork) |
+| The two wires | the SWD link soldered from the Zigbee module's pads D3 / D7 to the dimmer chip's CN2 pads |
+| App | Open Dimmer itself, updated over Zigbee |
+| Bootloader | installs every app update; written only over SWD and stays |
+| Settings ring | the 2 KB of flash where the dimmer chip keeps its settings |
+| Hidden flash | the dimmer chip's 12 KB of flash above the 20 KB its maker guarantees; bootloader v3 uses it |
+| DP | Tuya datapoint, the dimmer chip's interface to the Zigbee module |
 
 ## At a glance
 
@@ -30,13 +44,13 @@ Last updated: 2026-12-01.
 | Zigbee firmware | fork [`patapovich/tuya-zigbee-switch`](https://github.com/patapovich/tuya-zigbee-switch), branch `home-dimmer`; CI builds the OTA images on `home-dimmer_build` for every change. What 1.2.0 brought: its [changelog](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/changelog_home_dimmer.md#120-03256f29-2026-12-01-carries-open-dimmer-228) |
 
 The Zigbee firmware carries the newest release. It installs Open Dimmer over the two soldered
-wires and updates a dimmer chip that runs an older Open Dimmer; it never writes over a stock
-dimmer chip without the wires.
+wires and updates a dimmer chip that runs an older Open Dimmer; it never writes over a dimmer
+chip with stock firmware without the wires.
 
 **Tested on hardware:**
 
-- two-wire install on a stock unit, also with power cuts in every install phase;
-- updates over Zigbee with both channels lit; a mains cut in the middle recovered;
+- two-wire install on a stock module, also with power cuts in every install phase;
+- updates over Zigbee with both channels lit; a power cut in the middle recovered;
 - bootloader rewrite over the two wires; re-flash with an SWD programmer keeping the settings;
 - bootloader probe, rescue, button and link watchdog;
 - Zigbee Scenes and wall switch bindings;
@@ -44,7 +58,7 @@ dimmer chip without the wires.
   then fetched the app at once;
 - the SWD programmer script's install of 2.2.8 (bootloader v3, the image's end in the hidden
   flash) over a module that ran Open Dimmer, with the settings sector kept;
-- two-wire install on a factory MCU without read protection (a `_TZE204_o9gyszw2`);
+- two-wire install on a dimmer chip without read protection (a `_TZE204_o9gyszw2`);
 - conversion from the stock Zigbee firmware that keeps the network (no Permit join);
 - lamp compensation and a custom curve on a measured LED lamp;
 - wall switch and Zigbee commands at the same moment (on, off and taps within 50 ms, taps and a
@@ -53,24 +67,13 @@ dimmer chip without the wires.
 - Zigbee firmware 1.2.0 (the 1 MB layout): both updates from the public builds 1.1.3-d903f5ea
   and 1.1.3-d983b68a, an interrupted move, the two-wire install and the bootloader update from v2
   to v3, and the stock conversion on one bench module whose stock firmware had been written back
-  by wire (the key of a live stock pairing carried over has only been seen on builds before
-  1.2.0). Details: the fork's
+  over SWS (see [Open items](#open-items) 9). Details: the fork's
   [updating.md](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#avatto-zdms16-2-two-updates-to-120);
 - the Tuya TS110E `_TZ3210_3mpwqzuu` (no Open Dimmer in it, the Zigbee firmware alone): five
   modules converted over the air from the stock firmware and now on 1.2.0, four of them in daily
   use with LED lamps and push buttons.
 
 Not yet tested: see [Open items](#open-items).
-
-## Terms
-
-| Term | Meaning |
-|---|---|
-| Dimmer chip, MCU | the PY32F002A on the main board; runs Open Dimmer |
-| Zigbee module, ZTU | the Tuya ZTU (TLSR8258) radio module; runs the fork's Zigbee firmware |
-| App | Open Dimmer itself, updated over Zigbee |
-| Bootloader | installs every app update; written only over SWD and stays |
-| DP | Tuya datapoint, the dimmer chip's interface to the Zigbee module |
 
 ## Datapoints
 
@@ -83,39 +86,52 @@ channel 1 / channel 2.
 |---|---|---|
 | 1 / 7 | on | on, off |
 | 2 / 8 | level | – |
-| 3 / 9 | min | physical conduction limit, for every curve as on the stock chip |
+| 3 / 9 | min | physical conduction limit, for every curve as with the stock firmware |
 | 4 / 10 | switch type | 0 toggle, 1 state, 2 momentary |
 | 5 / 11 | max | as min |
 | 6 / 12 | countdown | auto-off in s, up to a day; not saved; 0 when an off ends it |
-| 101 / 102 | dimming curve | incandescent, led, led_deep, led_deeper, led_soft (default), linear; custom (6, 2.2.8: the table of DPs 174.., led_soft until it came) |
+| 101 / 102 | dimming curve | 0 linear, 1 led, 2 led_soft (default), 3 incandescent, 4 led_deep, 5 led_deeper, 6 custom (2.2.8: the table of DPs 174..179, led_soft until it is set) |
 | 103 / 104 | power-on | – |
 | 105 / 106 | wall switch gesture (report) | 1 single, 2 double, 3 triple, 4 hold, 5 release, 6 press (fast press) |
 | 150..154 / 155..159 | fade and hold | fade on ms, fade off ms, fade-off slow zone %, hold ms, hold slow zone %; the slow zones are % of the channel's min..max (2.2.8; before: of 0..1000), defaults 15 / 25 |
 | 160 / 161 | transition | ms, for the network changes of the next second; not saved |
 | 162 / 163 | wall switch mode | 0 normal, 1 detached (only reports), 2 off |
-| 164 / 165 | level after a power cut | 0: the last level |
+| 164 / 165 | level after a power cut | 0: the last level; else that level. The Zigbee firmware maps `current_level_startup` onto it (its `previous`, 255, is 0 here) |
 | 166 / 167 | identify | blink for that many s; 0 stops; not saved |
 | 168 / 169 | start boost | ms, steps of 50, up to 750 |
 | 170 / 171 | fast press | in detached mode a momentary press is reported at once |
 | 172 / 173 | lamp compensation | value units at the min, steps of 4, up to 252; 0: none (2.2.8) |
-| 174..176 / 177..179 | custom curve | raw, 6 little-endian u16 each: points 0-5, 6-11, 12-16 (a sixth: none) of 17 outputs 0..10000 at 0, 1/16 .. 1 of min..max; used when 0 first, 10000 last, never falling (else led_soft); saved with the settings (the record's extension), in the dump, a write answered with the part as kept (2.2.8) |
-| 180 | wall switch options (both channels) | bits set = off (0, all on, the default): 0 / 1 a long press from off does not rise from the min (on at its level, the hold goes on from there), 2 / 3 a double tap does not take the light to full; written as mask << 8 \| bits (2.2.8, saved, in the first dump frame) |
-| 181 | network reset presses (module wide) | value 0..255: that many closures of one wall switch (any type, normal or detached; never a switch set off), each within 10 s of the first, send the leave and pairing request (0x03), as the stock MCU with its fixed 8; the switch's channel blinks 3 s. 0: never; 1..7 act as 8 (the stock MCU's count). Not saved: 8 at every start, in the first dump frame; the fork's ZTU writes its multi-press reset count (2.2.8) |
+| 174..176 / 177..179 | custom curve (2.2.8) | raw, 6 little-endian u16 each: the 17 points of the curve (below) |
 
 During a hold the level is reported every 0.5 s.
+
+The custom curve is 17 outputs 0..10000 at 0, 1/16 .. 1 of min..max. The three DPs of a channel
+carry points 0-5, 6-11 and 12-16; the sixth value of the last DP is unused. The table is used
+when it starts at 0, ends at 10000 and never falls (else led_soft). It is saved with the
+settings (the record's extension) and is in the dump; a write is answered with the part as
+kept.
 
 ### Module wide
 
 | DP | What | Values |
 |---|---|---|
 | 14 | power-on, both channels | written: both; reported: channel 1's |
-| 130..135 | health, 3 s after the module asked who we are (its start or ours), then every 2 min | uptime min, reset cause (RCC_CSR >> 24), lock losses, ignored edges, settings saves, UART receive losses |
-| 136 | bootloader checksum | CRC-32 of the boot sector |
-| 137 | boot word at start | tries, probe answer time, rescue / button / link flags; bits 24 / 25 settings ring layout ([BOOTLOADER.md](BOOTLOADER.md) section 9) |
-| 138 | die temperature | °C, about ±10 °C absolute |
-| 139 | its calibration | – |
 | 110..123 | diagnostics | DIAG / MEASURE builds only |
-| 0xA0..0xA3 | Open Dimmer commands | update notify / block / result, identity |
+| 130..135 | health, 3 s after the Zigbee module asked who we are (its start or ours), then every 2 min | uptime min, reset cause (RCC_CSR >> 24), lock losses, ignored edges, settings saves, UART receive losses |
+| 136 | bootloader checksum | CRC-32 of the boot sector |
+| 137 | boot word at start | tries, probe answer time, rescue / button / link flags; bits 24 / 25 settings ring layout ([BOOTLOADER.md](BOOTLOADER.md) sections 1 and 9) |
+| 138 | die temperature | °C, about ±10 °C absolute |
+| 139 | die temperature calibration | – |
+| 180 | wall switch options, both channels (2.2.8) | bits set = off (0, all on, the default): 0 / 1 a long press from off does not rise from the min (on at its level, the hold goes on from there), 2 / 3 a double tap does not take the light to full; written as mask << 8 \| bits; saved, in the first dump frame |
+| 181 | network reset presses (2.2.8) | 0..255: that many closures of one wall switch, each within 10 s of the first, send the leave and pairing request (below). 0: never; 1..7 act as 8. Not saved: 8 at every start, in the first dump frame; the Zigbee firmware writes its `multi_press_reset_count` |
+
+The network reset by presses (DP 181) counts any switch type, in the normal or the detached
+mode, never a switch set off. The request is command 0x03, as the stock dimmer firmware sends
+it at its fixed 8 presses; the switch's channel blinks 3 s.
+
+Besides the DPs, Open Dimmer adds four Tuya serial commands. They are frame command bytes, not
+DP ids (0xA0..0xA3 are not DPs 160..163): update notify, update block, update result and
+identity ([BOOTLOADER.md](BOOTLOADER.md)).
 
 ## Development
 
@@ -171,9 +187,10 @@ What is still open. What was fixed is in the [changelog](../CHANGELOG.md) and th
 |---|---|---|
 | 1 | 60 Hz mains | untested on hardware: everything so far ran at 230 V / 50 Hz |
 | 2 | SWD programmer path: `install.sh`'s option reload on a stock module | never run (the steps by hand have) |
-| 3 | Watchdog and fault light restore | host tests only |
+| 3 | The light coming back as it was after a watchdog reset or a fault of the dimmer chip | host tests only |
 | 4 | Long trial: read the health DPs 131, 132, 133 and 135 now and then | ongoing |
 | 5 | Fade and hold defaults | settle after more use |
 | 6 | Zigbee firmware, two-wire install: the fixed paths of `abort`, a second `install` after the read protection was removed, and a second power cut during the option bytes | simulator tests only; bench tests on a spare module open |
-| 7 | Untested AVATTO names ([INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no unit converted. The Wi-Fi 1-channel twin's board and dimmer firmware say the ZDMS16-1 is the ZDMS16-2's board without the second MOSFET. Wanted: a conversion report, then Open Dimmer on a ZDMS16-1 |
-| 8 | Experimental TS110E names ([INSTALL-TS110E-EXPERIMENTAL.md](INSTALL-TS110E-EXPERIMENTAL.md)): three 2-gang look-alikes, three 1-gang names and the two klt names, offered by the opt-in index only | open: no unit converted or opened |
+| 7 | Untested AVATTO names ([INSTALL-ZDMS16-UNTESTED.md](INSTALL-ZDMS16-UNTESTED.md)): the 1-channel ZDMS16-1 (own `DM1` image of the Zigbee firmware) and the ZDMS16-2 names `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9`, offered by the OTA index | open: no module converted. The board and the dimmer firmware of the 1-channel dimmer's Wi-Fi version say the ZDMS16-1 is the ZDMS16-2's board without the second MOSFET. Wanted: a conversion report, then Open Dimmer on a ZDMS16-1 |
+| 8 | Experimental TS110E names ([INSTALL-TS110E-EXPERIMENTAL.md](INSTALL-TS110E-EXPERIMENTAL.md)): three 2-gang look-alikes, three 1-gang names and the two klt names, offered by the opt-in index only | open: no module converted or opened |
+| 9 | ZDMS16-2 conversion from stock straight to Zigbee firmware 1.2.0, keeping a live pairing | on 1.2.0 tested on one bench module whose stock firmware had been written back over SWS: the conversion and the take-over of the network worked, but that module's link key with the coordinator was out of date. The link key of a live stock pairing carried over has been seen only on builds before 1.2.0. The fallback is in the install guide: **Permit join** |

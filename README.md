@@ -28,16 +28,16 @@ what you mean. Remotes that behave. Solid on the mesh. Open source, installed ov
 - **Dimming that looks right.** Curves for LED and incandescent lamps, or one measured for your
   own lamp. Your fade times, per channel. Zigbee transitions followed.
 - **A wall switch that feels right.** Tap: on / off. Hold: dim, the way you meant. Double tap:
-  full. Double press, triple press and hold also reach Zigbee2MQTT as actions and can drive other
-  lights, groups and scenes, hub or no hub.
+  full. Double tap, triple tap and hold also reach Zigbee2MQTT as actions and can drive other
+  lights, groups and scenes directly, also while Zigbee2MQTT is down.
 - **Zigbee remotes that behave.** Bind a one-button remote, and its hold dims like the wall
   switch: the right way, stopping at the minimum instead of switching off. Two quick taps: full
-  brightness. (Two settings, off by default.)
+  brightness. (Both are settings, off by default.)
 - **A better neighbour on the mesh.** Battery remotes and sensors that talk through the dimmer
   keep working: no message is left waiting when one dozes off, and a dead route is reported so
   that a new one is found.
-- **State you can trust.** Reports are acknowledged and sent again when lost, so the hub shows
-  what the light does. A Zigbee firmware update leaves the light as it is.
+- **State you can trust.** Reports are acknowledged and sent again when lost, so Zigbee2MQTT
+  shows what the light does. A Zigbee firmware update leaves the light as it is.
 - **Solid.** Fixes from the newer Telink Zigbee SDK, and self-repair after a restart.
 - **Easy in.** Over the air from the stock firmware, without pairing again. The TS110E needs no
   soldering at all.
@@ -46,10 +46,10 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Supported dimmers
 
-| Dimmer | Tuya names | Status | Install guide |
+| Dimmer | Manufacturer name in Zigbee2MQTT | Status | Install guide |
 |---|---|---|---|
 | **AVATTO ZDMS16-2** | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | **Tested** | [docs/INSTALL-ZDMS16-2.md](docs/INSTALL-ZDMS16-2.md): over the air, then two wires soldered once |
-| **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | **Tested** on five units, new in 1.2.0 | [docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md): one update over the air, **no soldering** |
+| **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | **Tested** on five modules, new in Zigbee firmware 1.2.0 | [docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md): one update over the air, **no soldering** |
 | AVATTO ZDMS16-1 (1 channel) | `_TZE284_nqqylykc`, `_TZE204_nqqylykc`, `_TZE204_5cuocqty`, `_TZE204_huu3td85`, `_TZE284_huu3td85`, `_TZE204_2cyb66xl` | Untested, reports wanted | [docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md) |
 | AVATTO ZDMS16-2 under another name | `_TZE204_fjms2pi9`, `_TZE284_fjms2pi9` | Untested, reports wanted | [docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md) |
 | TS110E 2-gang look-alikes | `_TZ3210_tkkb1ym8` (QA QADZ2), `_TZ3210_jl1jvahv` (EKF Connect), `_TZ3210_wdexaypg` | Experimental | [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md) |
@@ -58,18 +58,19 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 
 - **Tested:** at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The ZDMS16-2
   board, its pins and what differs between its three names: [docs/HARDWARE.md](docs/HARDWARE.md).
-- **Untested, reports wanted:** most likely the same board. The 1-channel Wi-Fi twin is the
-  ZDMS16-2's board with one channel fitted, and its dimmer firmware uses the same pins. No unit
-  has been converted yet, and Zigbee2MQTT offers them the update by itself.
-- **Experimental:** never converted, never opened. Only an opt-in update index offers them the
-  update.
+- **Untested, reports wanted:** most likely the same board. The Wi-Fi version of the 1-channel
+  dimmer has the ZDMS16-2's board with one channel fitted, and its dimmer firmware uses the same
+  pins. No module has been converted yet. With the OTA index and converter of the install guide
+  set, Zigbee2MQTT offers them the update like a tested dimmer.
+- **Experimental:** never converted, never opened. Only the separate experimental OTA index
+  offers them the update.
 - **Not supported:** modules that pair as `_TZE28C1000000_…` (a newer Tuya firmware: do not
   convert them) and modules with a Silicon Labs radio (for example the Tuya TS110F).
 
 Have an untested or experimental one? Try it and fill in the
 [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml):
 worked or not, both help, and photos of an opened module are worth a report on their own. One
-report makes a name a supported one. A conversion cannot be undone over the air.
+report that it worked makes a name a tested one. A conversion cannot be undone over the air.
 
 ## Stock firmware vs Open Dimmer
 
@@ -79,13 +80,13 @@ Compared on the ZDMS16-2:
 |---|---|---|
 | Reading the switch | inconsistent | debounced; contact bounce and a switch held at power-up are ignored |
 | Brightness changes | one fixed fade (2 s); Zigbee transitions ignored | adjustable fades; Zigbee transitions |
-| Hold | slow fixed rate (~6 s over the range) | ~3 s over the range (adjustable); slow near the minimum; learns which way you want |
-| Double, triple press, hold | not reported | Zigbee2MQTT actions; can drive bound lights |
+| Hold | slow fixed rate (~6 s over the range) | ~3 s over the full scale (adjustable); slow near the minimum; learns which way you want |
+| Double tap, triple tap, hold | not reported | Zigbee2MQTT actions; can drive bound lights |
 
 ## Install
 
-You need **Zigbee2MQTT** with the dimmer paired. Which guide is yours, by the name Zigbee2MQTT
-shows for the dimmer: [docs/INSTALL.md](docs/INSTALL.md).
+You need **Zigbee2MQTT** with the dimmer paired. The manufacturer name that Zigbee2MQTT shows
+for the dimmer tells which guide is yours: [docs/INSTALL.md](docs/INSTALL.md).
 
 - **Tuya TS110E:** one update over the air, no soldering:
   **[docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)**
@@ -100,15 +101,16 @@ There is no way back to the stock firmware over the air.
 
 ## How it works
 
-A dimmer module has two chips: the **Zigbee module**, which talks to Zigbee2MQTT, and the
-**dimmer chip**, which drives the lamps.
+A dimmer module has two parts with firmware: the **Zigbee module**, which talks to Zigbee2MQTT,
+and the **dimmer chip**, which drives the lamps.
 
-- **ZDMS16-2:** Open Dimmer is the firmware of the dimmer chip (PY32). The Zigbee module runs a
-  build of [patapovich/tuya-zigbee-switch](https://github.com/patapovich/tuya-zigbee-switch), a
-  fork of [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch), which
-  installs Open Dimmer through the two wires and keeps it up to date. Updates install while the
-  light is off, and a failed one reinstalls itself.
-- **TS110E:** the dimmer chip keeps its factory firmware. Open Dimmer's fades, curves and switch
+- **ZDMS16-2:** Open Dimmer is the firmware of the dimmer chip (a PY32F002A). The Zigbee module
+  runs this project's Zigbee firmware, a fork
+  ([patapovich/tuya-zigbee-switch](https://github.com/patapovich/tuya-zigbee-switch)) of
+  [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch). The Zigbee
+  firmware installs Open Dimmer through the two wires and keeps it up to date. Updates install
+  while the light is off, and a failed one repairs itself.
+- **TS110E:** the dimmer chip keeps its stock firmware. Open Dimmer's fades, curves and switch
   handling run inside the Zigbee module, so there is nothing to solder.
 
 Both also get Zigbee Scenes and groups, bindings from the wall switch to other lights, and updates

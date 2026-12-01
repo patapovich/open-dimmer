@@ -11,7 +11,7 @@ carries Open Dimmer 2.2.8). The full list: the fork's
 [changelog](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/changelog_home_dimmer.md).
 
 - **Tuya TS110E 2-gang** (`_TZ3210_3mpwqzuu`, ZH-Z06) is supported: one update over the air, no
-  soldering. Its factory dimmer chip stays, and the Zigbee module does the fades, holds, curves,
+  soldering. Its dimmer chip keeps its stock firmware, and the Zigbee module does the fades, holds, curves,
   wall switches and gestures itself, with the settings of a ZDMS16-2 with Open Dimmer as far as
   that hardware allows ([docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)).
 - **ZDMS16-2: the 1 MB flash layout**, which leaves room for later fixes. From an earlier build
@@ -30,7 +30,8 @@ carries Open Dimmer 2.2.8). The full list: the fork's
 - Built but untested, for owners who want to try: the 1-channel ZDMS16-1 and the `fjms2pi9`
   names ([docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md)), and more TS110E names through an opt-in
   index ([docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md)). Reports:
-  [issue #2](https://github.com/patapovich/open-dimmer/issues/2).
+  the [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml);
+  what is wanted most: [issue #2](https://github.com/patapovich/open-dimmer/issues/2).
 - Docs: an install guide per dimmer, [docs/UPDATING.md](docs/UPDATING.md) for updates, and
   report forms for bugs and boards.
 
@@ -44,10 +45,9 @@ carries Open Dimmer 2.2.8). The full list: the fork's
   Puya does not guarantee. Bootloader v3 takes images up to 26 KB and puts their part past 14 KB
   there, past the settings ring, after it has tested each of those pages on that chip; a chip
   whose hidden flash fails keeps its app. The app's constants now live there. A module needs v3
-  (written over SWD: the module's own SWD job where its Zigbee chip is wired to the MCU, a
-  programmer otherwise) for this and later releases; with v2 it keeps the version it has. A
-  module with the two wires gets v3 from Zigbee2MQTT
-  ([docs/UPDATING.md](docs/UPDATING.md#bootloader-v3-for-228)). The SWD programmer script
+  for this and later releases; with v2 it keeps the version it has. A module with the two wires
+  gets v3 from Zigbee2MQTT ([docs/UPDATING.md](docs/UPDATING.md#bootloader-v3-for-228)); one
+  without them gets it from an SWD programmer. The SWD programmer script
   (`tools/swd/install.sh`) could not write v3 when 2.2.8 came out and installed 2.2.6; since
   December 2026 it writes v3 and this release, after a new run of `tools/swd/make_opt_pack.sh`
   ([docs/INSTALL-PROGRAMMER.md](docs/INSTALL-PROGRAMMER.md)).
@@ -55,23 +55,25 @@ carries Open Dimmer 2.2.8). The full list: the fork's
   at the same output after they have been brighter: dimmed down to a level they are brighter
   than when switched on at it, so the bottom of a dim-down never gets as dim as a start from
   dark. With the compensation set, the output is lowered after the light came down, most at
-  the minimum, less higher up (none once the conduction is a tenth of the half cycle above the
-  minimum's, whatever the maximum), and never while it rises or right after it came on. Set it to the difference at the minimum: dim down from bright to the minimum
-  and raise the compensation step by step from 0 until it looks like the minimum switched on
-  from dark. The level shown does not change.
+  the minimum, less higher up, and not at all from the level where the conduction time is a
+  tenth of a half cycle longer than at the minimum (whatever the maximum). The output is never
+  lowered while the level rises or right after the light came on. Set it to the difference at
+  the minimum: dim down from bright to the minimum and raise the compensation step by step from
+  0 until it looks like the minimum switched on from dark. The level shown does not change.
 - A custom dimming curve per channel (`custom`, a table of 17 points written from Zigbee2MQTT
   as `custom_curve`): for a lamp whose light the built-in curves do not spread evenly.
   `tools/custom_curve.py` measures a lamp (an illuminance sensor in Zigbee2MQTT, or a phone's
   light meter) and writes a curve with even perceived steps. The dimmer chip saves the table
   with its settings (a settings record now fills its flash page; an older firmware still reads
   the settings in it, without the table).
-- The slow zones (`hold_slow_zone`, `fade_off_slow_zone`) ease in a curve that meets the full rate
-  smoothly at the top of the zone. The straight ease ended its speed-up at once there, seen as a
-  jump at the end of a hold from dark's slow start. The slow part is a little shorter for the same
-  setting (about 1.7x the full rate's time across the zone, was 2.2x): raise the zone a little to
-  keep it as long.
+- In the slow zones (`hold_slow_zone`, `fade_off_slow_zone`) the speed now follows a curve that
+  reaches the full rate smoothly at the top of the zone. Before, the speed rose in a straight
+  line and stopped rising abruptly there, which showed as a jump at the end of the slow start of
+  a hold from dark. The slow part is a little shorter for the same setting (about 1.7x the full
+  rate's time across the zone, was 2.2x): raise the zone a little to keep it as long.
 - A long press from off waits at the minimum for 0.7 s before it rises, so letting go just after
-  the switch's hold time leaves the light at its lowest; before, it had already risen by then.
+  the press became a hold (0.4 s) leaves the light at its lowest; before, it had already risen
+  by then.
 - A double tap of a momentary wall switch (normal mode) takes the light to its maximum, from
   off and from on. It is decided at the second tap's release, so a tap followed by a hold still
   dims as before, and a third tap is a plain one again.
