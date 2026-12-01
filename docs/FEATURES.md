@@ -40,7 +40,7 @@ feature needs:
 |---|---|
 | Zigbee firmware | this project's Zigbee firmware; works with the stock dimmer firmware too |
 | Open Dimmer | Open Dimmer on the dimmer chip, 2.2.6 or later; what came later is marked (2.2.8) in the text |
-| 2.2.8 | Open Dimmer 2.2.8 or later. A module whose dimmer chip still has bootloader v2 keeps the Open Dimmer version it has until it gets v3 ([UPDATING.md](UPDATING.md#bootloader-v3-for-228)) |
+| 2.2.8 | Open Dimmer 2.2.8 or later |
 
 Zigbee2MQTT shows the Open Dimmer settings once the module has identified the dimmer chip as
 Open Dimmer (`mcu_firmware`); the device option `open_dimmer_settings` changes that
@@ -417,11 +417,9 @@ device instead of a group recalls that device's own scene (group 0).
   ([UPDATING.md](UPDATING.md)).
 - **A failed update repairs itself**: an update cut short (a power cut) is fetched again. A
   version that fails to start three times in a row is replaced by another image the Zigbee
-  firmware carries (an older one too); the image that failed is not written again. A dimmer
-  chip that still has bootloader v2 cannot take 2.2.8 this way (too large for v2), nor by the
-  button rescue: give it v3 first.
-- **Bootloader v3**: 2.2.8 and later need it; a module that has v2 gets it over the two wires
-  from Zigbee2MQTT ([UPDATING.md](UPDATING.md#bootloader-v3-for-228)).
+  firmware carries (an older one too); the image that failed is not written again.
+- **Bootloader v3**: 2.2.8 and later need it, and every install writes it
+  ([BOOTLOADER.md](BOOTLOADER.md#18-the-hidden-flash-bootloader-v3)).
 - **Button rescue**: hold the module button while the power comes, and the version the Zigbee
   firmware carries is installed if it differs from the one on the chip; with nothing to install
   the light starts after ~30 s ([INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md#button-rescue)).

@@ -46,7 +46,7 @@ carries Open Dimmer 2.2.8). The full list: the fork's
   there, past the settings ring, after it has tested each of those pages on that chip; a chip
   whose hidden flash fails keeps its app. The app's constants now live there. A module needs v3
   for this and later releases; with v2 it keeps the version it has. A module with the two wires
-  gets v3 from Zigbee2MQTT ([docs/UPDATING.md](docs/UPDATING.md#bootloader-v3-for-228)); one
+  gets v3 from Zigbee2MQTT ([docs/UPDATING.md](https://github.com/patapovich/open-dimmer/blob/cbb99e9367abc3b5002c04f9c3f27ff4e2e756d1/docs/UPDATING.md#bootloader-v3-for-228)); one
   without them gets it from an SWD programmer. The SWD programmer script
   (`tools/swd/install.sh`) could not write v3 when 2.2.8 came out and installed 2.2.6; since
   December 2026 it writes v3 and this release, after a new run of `tools/swd/make_opt_pack.sh`

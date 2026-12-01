@@ -181,8 +181,8 @@ the light starts after ~30 s.
 
 Later updates come over the air and the module stays closed: the Zigbee firmware carries Open
 Dimmer and updates the dimmer chip by itself while the light is off. The steps are in
-[UPDATING.md](UPDATING.md), with the two special cases: the two updates from a Zigbee firmware
-build before 1.2.0, and the bootloader v3 that Open Dimmer 2.2.8 needs.
+[UPDATING.md](UPDATING.md), with the one special case: the two updates from a Zigbee firmware
+build before 1.2.0.
 
 ## Other tuya-zigbee-switch devices
 

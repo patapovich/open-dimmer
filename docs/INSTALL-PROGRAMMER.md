@@ -100,9 +100,7 @@ and the script asks for that.
 The script downloads the newest release and checks it against the release's `SHA256SUMS`, then
 removes the read protection (which erases the stock dimmer firmware), writes the bootloader and Open
 Dimmer, reads them back and starts the firmware. On a module that already runs Open Dimmer it
-only re-flashes and keeps the settings; that is also how a module installed with an earlier
-version of this script (bootloader v2, Open Dimmer 2.2.6) gets bootloader v3 and the newest
-release. `IMAGE=release:vX.Y.Z` picks a release.
+only re-flashes and keeps the settings. `IMAGE=release:vX.Y.Z` picks a release.
 
 > [!NOTE]
 > From 2.2.8 the end of Open Dimmer lies in the dimmer chip's hidden flash: 12 KB above the
@@ -155,9 +153,7 @@ Never flash a `SIM=1` build to a module that goes back on the mains.
   through the two wires. Health DP 136 reports its checksum; the release notes give the
   expected value.
 - After three failed starts in a row, the bootloader waits 30 s before each start and installs
-  another image the Zigbee firmware carries (an older one too), if it fits: a bootloader v2
-  (written by this script when it installed 2.2.6) cannot take 2.2.8 or later, so such a module
-  is repaired with this script, which gives it v3.
+  another image the Zigbee firmware carries (an older one too).
 - If Open Dimmer was installed before step 1, the module is safe and the wall switch works, but
   there is no Zigbee control and there are no updates until step 1 is done. Do not re-pair or
   reset the module before step 1.

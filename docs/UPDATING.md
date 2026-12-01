@@ -5,7 +5,6 @@ For a module that already runs this project's Zigbee firmware. A new install:
 
 - [A normal update](#a-normal-update)
 - [Two updates to 1.2.0](#two-updates-to-120): from a Zigbee firmware build before 1.2.0
-- [Bootloader v3 for 2.2.8](#bootloader-v3-for-228): when `mcu_version` stays below 2.2.8
 
 ## A normal update
 
@@ -62,8 +61,7 @@ module in every ZDMS16-2.
 5. **Interview**, then **Reconfigure** the device.
 
 Between the two updates the dimmer works as before, Open Dimmer updates included. Only the
-two-wire install (`mcu_flasher`), `update_bootloader` and the features new in 1.2.0 wait for the
-second update.
+two-wire install (`mcu_flasher`) and the features new in 1.2.0 wait for the second update.
 
 **Do not skip the transition build.** Do not set an image type with an `i<n>` token in
 `device_config` on a ZDMS16-2. On the old layout it can make the module take a normal build
@@ -73,33 +71,3 @@ ignores the token.
 
 More, and what was tested: the Zigbee firmware's own page,
 [two updates to 1.2.0](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#avatto-zdms16-2-two-updates-to-120).
-
-## Bootloader v3 for 2.2.8
-
-Open Dimmer 2.2.8 needs the dimmer chip's bootloader v3, and a bootloader is written only over
-SWD: through the two wires or with a programmer. A module whose Open Dimmer was installed by a
-Zigbee firmware build before `1.1.3-d903f5ea` has v2 and keeps its Open Dimmer version until it
-gets v3. Until then it works as before. One limit: the repair after failed starts and the
-[button rescue](INSTALL-ZDMS16-2.md#button-rescue) cannot install the 2.2.8 the Zigbee firmware
-carries (it is too large for v2).
-
-**The sign:** `mcu_version` still shows a version below 2.2.8 a day after the Zigbee firmware
-update. (The read-only job `survey_full` of `mcu_flasher` also tells: its status ends with
-`bootloader v2` or `bootloader v3`.)
-
-1. Update the Zigbee firmware to 1.2.0 or later, both updates if the module is on an older build
-   ([two updates to 1.2.0](#two-updates-to-120)): the transition build has no `mcu_flasher`.
-2. Set the device option `mcu_flasher` to `show` (the device's **Settings (specific)** tab).
-   The settings `mcu_flasher`, `mcu_flasher_confirm` and `mcu_flasher_status` then appear on
-   the **Exposes** tab.
-3. Write `update_bootloader` to `mcu_flasher_confirm`, then within 60 s choose
-   `update_bootloader` in the setting `mcu_flasher`. The light goes dark for a few seconds
-   while the bootloader is written: keep the power on.
-
-✅ `mcu_flasher_status` says the job is done and shows `bootloader v3`. The new bootloader
-fetches 2.2.8 at once (no power cycle), and `mcu_version` shows 2.2.8 a minute later.
-
-A module installed with an SWD programmer and no wires gets v3 from the programmer: run the
-install script again with `IMAGE=release`
-([INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md#3-install)). It writes bootloader v3 and the
-newest Open Dimmer and keeps the settings.

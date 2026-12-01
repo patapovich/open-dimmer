@@ -103,9 +103,11 @@ There is no way back to the stock firmware over the air.
 [quirk file](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zha), but
 nobody has run a dimmer under it on hardware yet. With the quirk, ZHA shows each channel as a
 light, the Open Dimmer settings as settings of the device, and the wall switch's single,
-double and triple press, hold and release as events and device triggers. It has no
-`mcu_flasher` and no custom curve table: on a ZDMS16, Open Dimmer is installed through
-Zigbee2MQTT or with an [SWD programmer](docs/INSTALL-PROGRAMMER.md). All of it is checked in
+double and triple press, hold and release as events and device triggers. Open Dimmer installs
+by itself there too (the Zigbee module does it at the first power-up with the two wires in
+place) and updates with the Zigbee firmware. ZHA shows the dimmer chip's firmware, version and
+health report, and has the `mcu_flasher` controls (hidden at first, as in Zigbee2MQTT); only
+the custom curve's table is missing. All of it is checked in
 software, with ZHA itself in front of the Zigbee firmware and a model of Open Dimmer behind it
 ([the list](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/updating.md#dimmers-under-zha)).
 If you try it on a dimmer, [tell how it went](https://github.com/patapovich/open-dimmer/issues).
