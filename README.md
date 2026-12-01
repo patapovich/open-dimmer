@@ -15,7 +15,7 @@ what you mean. Remotes that behave. Solid on the mesh. Open source, installed ov
     </td>
     <td align="center" width="50%">
       <img src="docs/img/ts110e-2gang-z2m.png" alt="Tuya TS110E two-gang Zigbee dimmer module" width="170"><br>
-      <b>Tuya TS110E 2-gang</b><br>2 channels · <b>no soldering, stays closed</b> · new
+      <b>Tuya TS110E 2-gang</b><br>2 channels · <b>no soldering</b> · new
     </td>
   </tr>
 </table>
@@ -46,40 +46,30 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Supported dimmers
 
-| Dimmer | Tuya names | Install | Status |
+| Dimmer | Tuya names | Status | Install guide |
 |---|---|---|---|
-| **AVATTO ZDMS16-2** | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | Zigbee firmware over the air, then two wires soldered once | **Tested** |
-| **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | One update over the air. **No soldering**, the module stays closed | **Tested** on five units, new in 1.2.0 |
+| **AVATTO ZDMS16-2** | `_TZE284_jtbgusdc`, `_TZE204_jtbgusdc`, `_TZE204_o9gyszw2` | **Tested** | [docs/INSTALL-ZDMS16-2.md](docs/INSTALL-ZDMS16-2.md): over the air, then two wires soldered once |
+| **Tuya TS110E 2-gang** (ZH-Z06) | `_TZ3210_3mpwqzuu` | **Tested** on five units, new in 1.2.0 | [docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md): one update over the air, **no soldering** |
+| AVATTO ZDMS16-1 (1 channel) | `_TZE284_nqqylykc`, `_TZE204_nqqylykc`, `_TZE204_5cuocqty`, `_TZE204_huu3td85`, `_TZE284_huu3td85`, `_TZE204_2cyb66xl` | Untested, reports wanted | [docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md) |
+| AVATTO ZDMS16-2 under another name | `_TZE204_fjms2pi9`, `_TZE284_fjms2pi9` | Untested, reports wanted | [docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md) |
+| TS110E 2-gang look-alikes | `_TZ3210_tkkb1ym8` (QA QADZ2), `_TZ3210_jl1jvahv` (EKF Connect), `_TZ3210_wdexaypg` | Experimental | [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md) |
+| TS110E 1-gang | `_TZ3210_k1msuvg6` (OXT, GIRIER), `_TZ3210_cyuyd5az` (EKF Connect), `_TZ3210_zxbtub8r` (Lonsonho, GIRIER) | Experimental | [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md) |
+| TS110E "klt" line (Lonsonho, RTX, LEDRON) | `_TZ3210_pagajpog` (2-gang), `_TZ3210_ngqk6jia` (1-gang) | Experimental | [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md) |
 
-Tested at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The ZDMS16-2 board,
-its pins and what differs between its three names: [docs/HARDWARE.md](docs/HARDWARE.md).
-
-**Untested, reports wanted.** Most likely the same board: the 1-channel Wi-Fi twin is the
-ZDMS16-2's board with one channel fitted, and its dimmer firmware uses the same pins. No unit has
-been converted yet, and Zigbee2MQTT offers them the update by itself. The evidence, the checks
-and the steps are in **[docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md)**.
-One report makes a name a supported one.
-
-- AVATTO ZDMS16-1, one channel: `_TZE284_nqqylykc`, `_TZE204_nqqylykc`, `_TZE204_5cuocqty`,
-  `_TZE204_huu3td85`, `_TZE284_huu3td85`, `_TZE204_2cyb66xl`
-- AVATTO ZDMS16-2 under another name: `_TZE204_fjms2pi9`, `_TZE284_fjms2pi9`
-
-**Experimental** (never converted, never opened; only in an opt-in update index):
-[docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)
-
-- TS110E 2-gang look-alikes: `_TZ3210_tkkb1ym8` (QA QADZ2), `_TZ3210_jl1jvahv` (EKF Connect),
-  `_TZ3210_wdexaypg`
-- TS110E 1-gang: `_TZ3210_k1msuvg6` (OXT, GIRIER), `_TZ3210_cyuyd5az` (EKF Connect),
-  `_TZ3210_zxbtub8r` (Lonsonho, GIRIER)
-- TS110E "klt" line (Lonsonho, RTX, LEDRON): `_TZ3210_pagajpog` (2-gang), `_TZ3210_ngqk6jia` (1-gang)
-
-**Not supported:** modules that pair as `_TZE28C1000000_…` (a newer Tuya firmware: do not convert
-them) and modules with a Silicon Labs radio (for example the Tuya TS110F).
+- **Tested:** at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The ZDMS16-2
+  board, its pins and what differs between its three names: [docs/HARDWARE.md](docs/HARDWARE.md).
+- **Untested, reports wanted:** most likely the same board. The 1-channel Wi-Fi twin is the
+  ZDMS16-2's board with one channel fitted, and its dimmer firmware uses the same pins. No unit
+  has been converted yet, and Zigbee2MQTT offers them the update by itself.
+- **Experimental:** never converted, never opened. Only an opt-in update index offers them the
+  update.
+- **Not supported:** modules that pair as `_TZE28C1000000_…` (a newer Tuya firmware: do not
+  convert them) and modules with a Silicon Labs radio (for example the Tuya TS110F).
 
 Have an untested or experimental one? Try it and fill in the
 [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml):
-worked or not, both help, and photos of an opened module are worth a report on their own. A
-conversion cannot be undone over the air.
+worked or not, both help, and photos of an opened module are worth a report on their own. One
+report makes a name a supported one. A conversion cannot be undone over the air.
 
 ## Stock firmware vs Open Dimmer
 
@@ -97,12 +87,14 @@ Compared on the ZDMS16-2:
 You need **Zigbee2MQTT** with the dimmer paired. Which guide is yours, by the name Zigbee2MQTT
 shows for the dimmer: [docs/INSTALL.md](docs/INSTALL.md).
 
-- **Tuya TS110E:** over the air, nothing to open: **[docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)**
+- **Tuya TS110E:** one update over the air, no soldering:
+  **[docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)**
 - **AVATTO ZDMS16-2:** over the air, then two wires soldered once:
   **[docs/INSTALL-ZDMS16-2.md](docs/INSTALL-ZDMS16-2.md)**. Later updates: [docs/UPDATING.md](docs/UPDATING.md)
-- **Experimental TS110E names:** [docs/INSTALL-EXPERIMENTAL.md](docs/INSTALL-EXPERIMENTAL.md)
 - **AVATTO ZDMS16-1 and other untested AVATTO names:**
   [docs/INSTALL-ZDMS16-UNTESTED.md](docs/INSTALL-ZDMS16-UNTESTED.md)
+- **Experimental TS110E names:**
+  [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md)
 
 There is no way back to the stock firmware over the air.
 

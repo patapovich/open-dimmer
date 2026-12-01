@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         For the names the docs list as **untested** ([INSTALL-ZDMS16-UNTESTED.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-ZDMS16-UNTESTED.md))
-        or **experimental** ([INSTALL-EXPERIMENTAL.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-EXPERIMENTAL.md)).
+        or **experimental** ([INSTALL-TS110E-EXPERIMENTAL.md](https://github.com/patapovich/open-dimmer/blob/main/docs/INSTALL-TS110E-EXPERIMENTAL.md)).
         A report turns a name into a tested one. Photos of an opened unit are worth a report on
         their own, also without a conversion.
   - type: input

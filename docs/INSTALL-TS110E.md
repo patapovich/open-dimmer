@@ -24,7 +24,7 @@ of its own: [INSTALL-ZDMS16-2.md](INSTALL-ZDMS16-2.md).
 > [!IMPORTANT]
 > **This name only.** Other TS110E names look the same from the outside and can be other boards.
 > Some are offered as experimental, with checks to do first:
-> [INSTALL-EXPERIMENTAL.md](INSTALL-EXPERIMENTAL.md).
+> [INSTALL-TS110E-EXPERIMENTAL.md](INSTALL-TS110E-EXPERIMENTAL.md).
 
 ## 1. OTA index and converter
 
