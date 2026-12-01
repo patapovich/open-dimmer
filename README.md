@@ -56,8 +56,8 @@ Every setting: [docs/FEATURES.md](docs/FEATURES.md).
 | TS110E 1-gang | `_TZ3210_k1msuvg6` (OXT, GIRIER), `_TZ3210_cyuyd5az` (EKF Connect), `_TZ3210_zxbtub8r` (Lonsonho, GIRIER) | Experimental | [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md) |
 | TS110E "klt" line (Lonsonho, RTX, LEDRON) | `_TZ3210_pagajpog` (2-gang), `_TZ3210_ngqk6jia` (1-gang) | Experimental | [docs/INSTALL-TS110E-EXPERIMENTAL.md](docs/INSTALL-TS110E-EXPERIMENTAL.md) |
 
-- **Tested:** at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. The ZDMS16-2
-  board, its pins and what differs between its three names: [docs/HARDWARE.md](docs/HARDWARE.md).
+- **Tested:** at 230 V / 50 Hz with LED lamps and push buttons; 60 Hz is untested. What is
+  inside both boards, with photos and pins: [docs/HARDWARE.md](docs/HARDWARE.md).
 - **Untested, reports wanted:** most likely the same board. The Wi-Fi version of the 1-channel
   dimmer has the ZDMS16-2's board with one channel fitted, and its dimmer firmware uses the same
   pins. No module has been converted yet. With the OTA index and converter of the install guide

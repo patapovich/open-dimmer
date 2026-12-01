@@ -216,7 +216,7 @@ mv ota_index.json.new ota_index.json
   it. If you removed it by hand, add it back ([FEATURES.md](FEATURES.md#device-config)).
 - More pictures: [the wires from the front](img/two-wires-angle.jpg),
   [the board from below](img/board-bottom.jpg). The board, its pins and what differs between the
-  three names: [HARDWARE.md](HARDWARE.md).
+  three names: [HARDWARE.md](HARDWARE.md#avatto-zdms16-2).
 - Picture credits: the board picture with CN2 is by divadiow
   ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html), not
   covered by this repository's license); the drawing of the Zigbee module is from

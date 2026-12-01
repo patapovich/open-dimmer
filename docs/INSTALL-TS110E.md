@@ -93,6 +93,8 @@ module restarts.
 
 - How the TS110E build works, where it differs from the ZDMS16-2 and what is still open:
   [the TS110E page](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/ts110e.md).
+- What is inside the module, with photos and pins:
+  [HARDWARE.md](HARDWARE.md#tuya-ts110e-zh-z06).
 - Problems: the
   [bug report form](https://github.com/patapovich/open-dimmer/issues/new?template=bug_report.yml)
   asks for the build (`1.2.0-…`) and what Zigbee2MQTT shows for the device.

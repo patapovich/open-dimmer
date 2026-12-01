@@ -76,6 +76,8 @@ assumed board has inside:
 | **1-gang** | a Zigbee module marked "ZT3L" and one small chip on the controller board |
 | **klt** | a Zigbee module marked "ZTU"; the chip next to it is what nobody has seen yet |
 
+Photos of the tested board, to compare with: [HARDWARE.md](HARDWARE.md#tuya-ts110e-zh-z06).
+
 ## Install
 
 1. **OTA index.** Zigbee2MQTT → **Settings** → **OTA updates** → **OTA index override file

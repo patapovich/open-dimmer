@@ -161,7 +161,7 @@ Never flash a `SIM=1` build to a module that goes back on the mains.
 - If Open Dimmer was installed before step 1, the module is safe and the wall switch works, but
   there is no Zigbee control and there are no updates until step 1 is done. Do not re-pair or
   reset the module before step 1.
-- Photos of the board and its pins: [HARDWARE.md](HARDWARE.md).
+- Photos of the board and its pins: [HARDWARE.md](HARDWARE.md#avatto-zdms16-2).
 - Picture credits: the board picture is by divadiow
   ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html)), not
   covered by this repository's license.

@@ -144,7 +144,7 @@ identity ([BOOTLOADER.md](BOOTLOADER.md)).
 | `tools/` | image and release tools; `swd/` SWD programmer install; `ha/` Zigbee2MQTT / Home Assistant helpers |
 | `tools/sniffer/` | Zigbee channel sniffer (ADALM-Pluto + GNU Radio, hourly pcaps) and its MAC-level analysis ([README](../tools/sniffer/README.md)) |
 | `tools/sws/` | reading a Telink Zigbee module's flash over SWS with a Raspberry Pi Debugprobe ([README](../tools/sws/README.md)) |
-| `docs/` | the user guides (listed in the [README](../README.md)); for contributors [HARDWARE.md](HARDWARE.md) (the board and its pins), [BOOTLOADER.md](BOOTLOADER.md) (design record) and [stock-firmware-analysis.md](stock-firmware-analysis.md) |
+| `docs/` | the user guides (listed in the [README](../README.md)); for contributors [HARDWARE.md](HARDWARE.md) (the boards and their pins), [BOOTLOADER.md](BOOTLOADER.md) (design record) and [stock-firmware-analysis.md](stock-firmware-analysis.md) |
 
 ### Flash layout
 
