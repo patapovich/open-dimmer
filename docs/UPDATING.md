@@ -29,7 +29,8 @@ From 1.2.0 the Zigbee firmware uses the Zigbee module's 1 MB flash layout, which
 later fixes. A module on a build before 1.2.0 (`1.1.3-…`) gets there with two updates in a row.
 It stays paired and keeps its network, settings, bindings and scenes.
 
-1. **Check the flash size** (below). Every ZDMS16-2 seen so far passes.
+1. **Check the flash size** (below; possible from build `1.1.3-d903f5ea` on). Every ZDMS16-2
+   seen so far passes.
 2. **Update.** Zigbee2MQTT offers the transition build first; it shows as `1.2.0-ebfc1d3d`. Its
    first start-up moves everything to the new layout and takes a few seconds longer. The lights
    stay as they are.
@@ -46,8 +47,9 @@ update. There is no way back to the old layout over the air.
 `65365` of `genBasic`, endpoint 1: in Zigbee2MQTT's Dev console, or publish
 `{"read":{"cluster":"genBasic","attributes":[65365]}}` to `zigbee2mqtt/<device name>/set` and
 look for `Read result of 'genBasic'` in Zigbee2MQTT's log. The third byte must be `20` (1 MB), as
-in `[2,0,20,...]`. With `19` (512 KB) do not update, and please
-[open an issue](https://github.com/patapovich/open-dimmer/issues).
+in `[1,0,20,...]`. With `19` (512 KB) do not update, and please
+[open an issue](https://github.com/patapovich/open-dimmer/issues). The attribute came with build
+`1.1.3-d903f5ea`: on an older build the read fails, and there is no check.
 
 **Do not skip the transition build.** Do not set an image type in the Zigbee firmware's config
 string (the `i<n>` token) on a ZDMS16-2. On the old layout it can make the module take a normal
