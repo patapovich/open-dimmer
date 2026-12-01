@@ -20,6 +20,9 @@ what you mean. Remotes that behave. Solid on the mesh. Open source, installed ov
   </tr>
 </table>
 
+**[Install](docs/INSTALL.md)** · [Features and settings](docs/FEATURES.md) ·
+[Supported dimmers](#supported-dimmers) · [Project status](docs/STATUS.md)
+
 ## Why
 
 - **Dimming that looks right.** Curves for LED and incandescent lamps, or one measured for your
@@ -87,7 +90,8 @@ Compared on the ZDMS16-2:
 
 ## Install
 
-You need **Zigbee2MQTT** with the dimmer paired.
+You need **Zigbee2MQTT** with the dimmer paired. Which guide is yours, by the name Zigbee2MQTT
+shows for the dimmer: [docs/INSTALL.md](docs/INSTALL.md).
 
 - **Tuya TS110E:** over the air, nothing to open: **[docs/INSTALL-TS110E.md](docs/INSTALL-TS110E.md)**
 - **AVATTO ZDMS16-2:** over the air, then two wires soldered once:
