@@ -136,9 +136,9 @@ a release, and the Zigbee firmware's CI starts carrying it. Design notes:
 
 - [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch): the Zigbee
   firmware this builds on.
-- divadiow: the board and pinout pictures (`docs/img/*-elektroda.png`,
-  [elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html)). They are
-  copied with credit and are not covered by this repository's license.
+- divadiow: the board picture (`docs/img/board-cn2-elektroda.png`,
+  [elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html)). It is
+  copied with credit and is not covered by this repository's license.
 - [IOsetting/py32f0-template](https://github.com/IOsetting/py32f0-template): the PY32 SDK.
 - The product pictures (`docs/img/*-z2m.png`) are from the Zigbee2MQTT device pages
   ([ZDMS16-2](https://www.zigbee2mqtt.io/devices/ZDMS16-2.html),

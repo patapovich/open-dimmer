@@ -1,10 +1,10 @@
-# PY32F002A firmware of the AVATTO DMS16 dimmer (WiFi DMS16-W1 dump), analysis 2026-11-16
+# Factory firmware of the AVATTO DMS16 / ZDMS16 dimmers: analysis log
 
-Source: elektroda topic4066696 (PCB MK-WC1H16A-A V1.1 20230823, same board as ZDMS16 with the radio
-module swapped). Dump: mainflash.bin (20 KB, all used), optionbytes.bin. Disassembled with capstone
-(Thumb, base 0x08000000). Copies of the dump, the option bytes, the stock ZTU image and the
-analysis scripts are kept outside the repo; the dumps are public (see "How the WiFi PY32 dump
-was made").
+Started on 2026-11-16 from the PY32F002A dump of the WiFi model DMS16-W1: elektroda topic4066696
+(PCB MK-WC1H16A-A V1.1 20230823, same board as ZDMS16 with the radio module swapped). Dump:
+mainflash.bin (20 KB, all used), optionbytes.bin. Disassembled with capstone (Thumb, base
+0x08000000). Copies of the dump, the option bytes, the stock ZTU image and the analysis scripts are
+kept outside the repo; the dumps are public (see "How the WiFi PY32 dump was made").
 
 This page is a dated log: later entries correct earlier ones. In short:
 

@@ -20,7 +20,7 @@ The `HA_ENV` file holds a token. Keep it outside this repository: its default ne
   print `endpoint=undefined`. Run with `NODE_PATH=<zhc>/node_modules node expose_dump.js ...`
   against an unpacked zigbee-herdsman-converters 26.125.0 with its dependencies. Diff the sorted
   output of the deployed and the new converter before every converter deployment
-  (docs/STATUS.md checklist). The converter path may be relative.
+  ([below](#before-deploying-a-changed-converter)). The converter path may be relative.
 - `ha_ws.py [--json] '<json command>' ...`: minimal Home Assistant websocket client (stdlib only,
   reads `$HA_ENV`), e.g. `{"type":"config/entity_registry/update","entity_id":"light.a","new_entity_id":"light.b"}`
   or `{"type":"switch_manager/config/save","config":{...}}`. `--json` prints each full result as
@@ -65,6 +65,14 @@ The `HA_ENV` file holds a token. Keep it outside this repository: its default ne
 
 Run the two helpers by hand only for a test. `deploy_ota.sh` also checks the image and the
 clocks, copies the image, and sets and restores the delay.
+
+## Before deploying a changed converter
+
+- [ ] Dump the exposes (`expose_dump.js`) for an Open Dimmer, a stock and an unknown dimmer
+      chip, and diff them against the deployed converter.
+- [ ] Check that every other model's definition is unchanged.
+- [ ] Snapshot Home Assistant's entity registry before and after the Zigbee2MQTT restart: no
+      entity removed, added or renamed unless intended.
 
 ## OTA block delay and BUFFER_FULL
 

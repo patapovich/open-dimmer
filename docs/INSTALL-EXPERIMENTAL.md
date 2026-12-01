@@ -76,7 +76,9 @@ Read-only checks in Zigbee2MQTT. If one fails, stop.
 
    The power-cut caution there holds here too.
 3. **Report** what you found, worked or not: the
-   [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml).
+   [board report form](https://github.com/patapovich/open-dimmer/issues/new?template=board_report.yml)
+   asks for the name, what Zigbee2MQTT showed before and after, and photos of the opened unit
+   if you have them. A report turns an experimental name into a tested one.
 
 ## If something is off
 
@@ -86,9 +88,3 @@ Read-only checks in Zigbee2MQTT. If one fails, stop.
 | The light stays dark although Zigbee2MQTT shows it on | The dimming chip is not the assumed one. No setting helps. The module stays on the network and can take a later build |
 | klt names: fades flicker or jump | Set `fade_on_time` and `fade_off_time` to 0: changes then go with the dimming chip's own ramp |
 | The module does not come back | Permit join: it joins as a new device |
-
-## Report it
-
-Worked or not: [open an issue](https://github.com/patapovich/open-dimmer/issues) with the
-name, what Zigbee2MQTT showed before and after, and photos of the opened unit if you have them.
-A report turns an experimental name into a tested one.

@@ -1,9 +1,9 @@
 # Open Dimmer: project status
 
-The state of the project for contributors: what is released and tested, the datapoints, the
-behaviour, how to build and release, and what is open. Users start from the
-[README](../README.md), the [install guide](INSTALL.md) and the [features and
-settings](FEATURES.md).
+The state of the project for contributors: what is released and tested, the datapoints, how to
+build and release, and what is open. Users start from the [README](../README.md) and the
+[install guide](INSTALL.md). What the dimmer does, setting by setting, is in
+[FEATURES.md](FEATURES.md).
 
 Last updated: 2026-12-01.
 
@@ -18,9 +18,7 @@ Last updated: 2026-12-01.
 - [Zigbee firmware 1.2.0](#zigbee-firmware-120)
 - [Terms](#terms)
 - [Datapoints](#datapoints)
-- [Behaviour](#behaviour)
 - [Development](#development)
-- [Checklists](#checklists)
 - [Open items](#open-items)
 
 ## At a glance
@@ -153,36 +151,6 @@ During a hold the level is reported every 0.5 s.
 | 110..123 | diagnostics | DIAG / MEASURE builds only |
 | 0xA0..0xA3 | Open Dimmer commands | update notify / block / result, identity |
 
-## Behaviour
-
-**Fades**
-
-- On from dark: starts at min, 950 ms to full.
-- Off: 950 ms, slower in the lowest 15 % of min..max, 80 ms at min, then dark.
-
-**Wall switch**
-
-- Momentary: a tap from dark goes quickly to the stored level. A hold from dark rises slowly from
-  min. A hold while lit that starts within 2 s of the last one's end goes the other way (a
-  correction); any other takes the way learnt for the quarter of min..max it starts in, at first
-  towards the far end. A learnt hold let go within 1.2 s and turned round at once was the wrong
-  way: that quarter learns the other one (a quarter that was just confirmed needs a second miss).
-  A hold taken to the end counts as right. The learnt ways survive a power cut. Slow near min.
-  Release stops at once and saves the level. A hold ends by itself after 2 × hold time + 2 s.
-- Toggle: every change toggles.
-- State: on while closed; set at once when the type changes to it.
-- An input closed at power-up is no press.
-- The S1 input stays low ~0.1 s after release: a very fast double tap merges in hardware.
-
-**Module button:** a press toggles both channels (any on → all off); held ≥ 3 s it rejoins.
-
-**Restarts:** after a watchdog, fault or update restart the light comes back as it was (an update
-keeps it dark for the few seconds the bootloader writes). A second
-such reset within a minute, a power cut or a brown-out takes the power-on setting.
-
-**Mains frequency:** the zero-cross tracker takes 40..70 Hz, and the times scale with the half
-period.
-
 ## Development
 
 ### Where things are
@@ -194,7 +162,7 @@ period.
 | `tools/` | image and release tools; `swd/` SWD programmer install; `ha/` Zigbee2MQTT / Home Assistant helpers |
 | `tools/sniffer/` | Zigbee channel sniffer (ADALM-Pluto + GNU Radio, hourly pcaps) and its MAC-level analysis ([README](../tools/sniffer/README.md)) |
 | `tools/sws/` | reading a Telink Zigbee module's flash over SWS with a Raspberry Pi Debugprobe ([README](../tools/sws/README.md)) |
-| `docs/` | [INSTALL.md](INSTALL.md), [UPDATING.md](UPDATING.md), [INSTALL-PROGRAMMER.md](INSTALL-PROGRAMMER.md), [HARDWARE.md](HARDWARE.md) (the board and its pins), [BOOTLOADER.md](BOOTLOADER.md) (design record), [stock-firmware-analysis.md](stock-firmware-analysis.md), [ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md) |
+| `docs/` | the user guides (listed in the [README](../README.md)); for contributors [HARDWARE.md](HARDWARE.md) (the board and its pins), [BOOTLOADER.md](BOOTLOADER.md) (design record), [stock-firmware-analysis.md](stock-firmware-analysis.md) and [ZC-DELAY-MEASUREMENT.md](ZC-DELAY-MEASUREMENT.md) |
 
 ### Flash layout
 
@@ -224,24 +192,9 @@ also the custom curve.
 Deploy over the air from Zigbee2MQTT, or with `tools/ha/deploy_ota.sh`
 (see [tools/ha/README.md](../tools/ha/README.md)).
 
-## Checklists
-
-### Converter change
-
-Before deploying a changed Zigbee2MQTT converter:
-
-- [ ] Dump the exposes (`tools/ha/expose_dump.js`) for an Open Dimmer, a stock and an unknown
-      dimmer chip, and diff them against the deployed converter.
-- [ ] Check that every other model's definition is unchanged.
-- [ ] Snapshot Home Assistant's entity registry before and after the Zigbee2MQTT restart: no
-      entity removed, added or renamed unless intended.
-
-### Rollout to further modules
-
-- [ ] The Zigbee firmware first, with the stock dimmer chip still in, one module at a time.
-- [ ] Then Open Dimmer (two wires or SWD programmer).
-- [ ] A new Open Dimmer version goes to further modules only after a test module has run it
-      and taken an update over Zigbee from it.
+A new version goes to further modules only after a test module has run it and taken an update
+over Zigbee from it. Before a changed Zigbee2MQTT converter is deployed: the checks in
+[tools/ha/README.md](../tools/ha/README.md#before-deploying-a-changed-converter).
 
 ## Open items
 
