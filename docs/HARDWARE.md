@@ -175,7 +175,20 @@ wall switch connected. The four pins S1, S2, button and LED are the `HK` token o
 
 ### Reading the ZT3L's flash
 
-The stock Zigbee firmware of this board was read over the ZT3L's SWS pin (pin 17) with the
-scripts in [tools/sws](../tools/sws/README.md). No stock image of this model is public: a dump
-made before the conversion, written back with a wired flash, is the only way back to the stock
-firmware. The file holds the Zigbee module's keys: do not publish it.
+This has been done: the whole 1 MB flash of a stock `_TZ3210_3mpwqzuu` module was read over the
+ZT3L's single-wire debug pin (SWS), and its bootloader and app came back with a valid CRC. The
+scripts and the probe: [tools/sws](../tools/sws/README.md). On this board:
+
+- **Mains off**, all mains wires disconnected.
+- SWS is the ZT3L's pin 17: the probe's UART TX through a 1 kΩ resistor, its UART RX straight to
+  the same point. Nothing else may be on that point: with the module's TXD connected to it, the
+  read gave errors.
+- RST is the ZT3L's pin 1: touch it to GND while the script starts.
+- Power comes from the probe: 3.3 V to the carrier's hole J3 and GND to J2 (probe pins fit the
+  holes). Check with a meter first: J3 connects to the ZT3L's pin 8, J2 to its pin 9.
+- Connect the power once and leave it on. The board's 470 µF capacitor can reset the probe at
+  switch-on, and the stock firmware leaves its network after several quick power cycles.
+
+No stock image of this model is public: a dump made before the conversion, written back with a
+wired flash, is the only way back to the stock firmware. The file holds the Zigbee module's
+keys: do not publish it.
