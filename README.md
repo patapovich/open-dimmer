@@ -100,8 +100,10 @@ for the dimmer tells which guide is yours: [docs/INSTALL.md](docs/INSTALL.md).
 There is no way back to the stock firmware over the air.
 
 **ZHA** (Home Assistant's own Zigbee integration) has a
-[quirk file](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zha), but
-nobody has run a dimmer under it on hardware yet. With the quirk, ZHA shows each channel as a
+[quirk file](https://github.com/patapovich/tuya-zigbee-switch/tree/home-dimmer_build/zha). One
+user has run it on a ZDMS16-2: the Zigbee update over ZHA, the settings and the Open Dimmer
+install worked ([issue #3](https://github.com/patapovich/open-dimmer/issues/3)); on a TS110E
+it is still untried. With the quirk, ZHA shows each channel as a
 light, the Open Dimmer settings as settings of the device, and the wall switch's single,
 double and triple press, hold and release as events and device triggers. Open Dimmer installs
 by itself there too (the Zigbee module does it at the first power-up with the two wires in
