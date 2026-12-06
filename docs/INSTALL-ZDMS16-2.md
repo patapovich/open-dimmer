@@ -108,19 +108,19 @@ More detail: the Zigbee firmware's own
    and A1, and are its first two pads counted from the antenna end. Nothing else is connected
    to D3 and D7.
 
-   | Zigbee module: D3 and D7 | Main board: CN2 |
-   |---|---|
-   | ![Zigbee module front view with D3 and D7 marked](img/ztu-d3-d7-swc-swd.png) | ![The main board: CN2 next to the dimmer chip](img/board-cn2-elektroda.png) |
+   ![Zigbee module front view with D3 and D7 marked](img/ztu-d3-d7-swc-swd.png)
 
-   *The right-hand picture shows the 1-channel Wi-Fi version of this board: on a ZDMS16-2 the
-   empty position Q2 holds the second channel's MOSFET. CN2 and the dimmer chip are the same.*
-
-4. **Solder:**
+4. **Solder two wires** to the CN2 pads next to the dimmer chip (U4):
 
    | Zigbee module pad | → | CN2 pad |
    |---|---|---|
    | **D3** | → | **SWC** (pad 2) |
    | **D7** | → | **SWD** (pad 1) |
+
+   ![Two wires: D3 of the Zigbee module to CN2 pad 2, D7 to CN2 pad 1](img/board-cn2-wires.png)
+
+   Pads 3 and 4 (GND, VCC) stay free. The wires of a nearby component lie across CN2, as in
+   the picture: move them aside while you solder.
 
    ![The two wires from the Zigbee module down to CN2](img/two-wires-side.jpg)
 
@@ -217,8 +217,6 @@ mv ota_index.json.new ota_index.json
 - More pictures: [the wires from the front](img/two-wires-angle.jpg),
   [the board from below](img/board-bottom.jpg). The board, its pins and what differs between the
   three names: [HARDWARE.md](HARDWARE.md#avatto-zdms16-2).
-- Picture credits: the board picture with CN2 is by divadiow
-  ([elektroda.com topic4066696](https://www.elektroda.com/rtvforum/topic4066696.html), not
-  covered by this repository's license); the drawing of the Zigbee module is from
+- Picture credits: the drawing of the Zigbee module (also in the wiring picture) is from
   tuya-zigbee-switch's
   [ZTU front view](https://github.com/patapovich/tuya-zigbee-switch/blob/home-dimmer/docs/diagrams/telink/ZTU_front.png).
